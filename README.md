@@ -30,7 +30,8 @@ uv venv && uv pip install -e '.[chain,dev]'
 pytest                                   # 59 tests, includes the shared golden vectors
 
 export TRAJRL_WALLET=my-wallet TRAJRL_HOTKEY=my-hotkey
-export TRAJRL_MASTER_HOTKEY=5…   TRAJRL_OWNER_HOTKEY=5…    # pinned, published by the subnet
+export TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6   # SN11 production, docs/validator.md "Published hotkeys"
+export TRAJRL_OWNER_HOTKEY=5ECzcM7sixWNEeD6RbpeEHW1YcYMFejwHuvDBgQxVSjGyrMS
 export TRAJRL_API=https://provider.trajrl.com
 trajrl-validator --once --dry-run        # verify + re-derive + log the vector, no chain write
 trajrl-validator                         # run
@@ -43,5 +44,5 @@ Or with Docker: `docker compose -f docker/docker-compose.validator.yml up -d`. D
 ```bash
 curl -s https://provider.trajrl.com/api/subnet/v1/tempo/1234 > t.json
 curl -s https://provider.trajrl.com/api/subnet/v1/tempo/1233 > prev.json
-TRAJRL_MASTER_HOTKEY=5… python -m trajrl_validator.verify t.json --prev prev.json
+TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6 python -m trajrl_validator.verify t.json --prev prev.json
 ```

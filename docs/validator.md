@@ -43,13 +43,29 @@ reproduce and submits what it can.
    - `ExtrinsicResponse.success` is read explicitly: bittensor 10.x responses are always truthy.
 9. **Post a signed heartbeat** to `/api/subnet/v1/validator/heartbeat`, signed with your own hotkey. It carries the tempo, digest, source and rail failures, and the operator's dashboard shows them.
 
+## Published hotkeys
+
+SN11 production, since 2026-11-29 (https://provider.trajrl.com). Pin these from here, never from the provider API:
+
+| | ss58 | |
+|---|---|---|
+| `TRAJRL_MASTER_HOTKEY` | `5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6` | signs every statement |
+| `TRAJRL_OWNER_HOTKEY` | `5ECzcM7sixWNEeD6RbpeEHW1YcYMFejwHuvDBgQxVSjGyrMS` | the recycle target. It is the chain's `SubnetOwnerHotkey(11)`: check it there yourself |
+
+`/api/subnet/v1/params` serves both too, for a cross-check only: a site that served another key would be refused by
+the pin, which is the point of it.
+
+**If the master key is rotated**, the new hotkey is published here first, then the site signs with it. Until a
+validator pins the new value, its statements fail the signature check and the validator keeps its last vector
+(or recycles 100% to the owner). If `SubnetOwnerHotkey(11)` changes on chain, the owner value here changes with it.
+
 ## Configuration
 
 | Env | Default | |
 |---|---|---|
 | `TRAJRL_WALLET`, `TRAJRL_HOTKEY` | — | bittensor wallet names |
-| `TRAJRL_MASTER_HOTKEY` | — | statement signer (pin from the subnet's announcement) |
-| `TRAJRL_OWNER_HOTKEY` | — | recycle target |
+| `TRAJRL_MASTER_HOTKEY` | — | statement signer: pin the published value below |
+| `TRAJRL_OWNER_HOTKEY` | — | recycle target: pin the published value below |
 | `TRAJRL_API` | `https://provider.trajrl.com` | |
 | `TRAJRL_NETUID` / `TRAJRL_NETWORK` | `11` / `finney` | |
 | `TRAJRL_TEAM_KEYS` | empty | comma-separated hotkeys/coldkeys that must never be paid |

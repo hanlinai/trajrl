@@ -15,9 +15,9 @@ This repository holds the subnet's design, the allocation statement spec, and th
 
 ## v1 in one paragraph
 
-Settlement is **deterministic and verifiable**. The provider site (`trajrl-provider`) prices each catalog spec, computes every
-coldkey's contribution, penalties and carried debt, caps payout at the value of verified supply,
-recycles the rest to the owner hotkey, and signs one statement per native tempo with the master key.
+Settlement is **deterministic and verifiable**. The provider site (`trajrl-provider`) splits the miners' emission in
+proportion to verified unit-hours (rule `pool-v1`), deducts penalties and carried debt, recycles the rounding dust and
+penalties to the owner hotkey, and signs one statement per native tempo with the master key.
 Validators **verify** it independently. They check the master signature, **re-derive every number** from the statement's
 own line items with integer math, check the rails against values they pin locally, and submit the
 weights. If anything fails, they keep the last vector they landed (or recycle 100% to the owner).
@@ -27,7 +27,7 @@ Eleven's agent allocation has a slot in the statement (`allocation`), empty in v
 
 ```bash
 uv venv && uv pip install -e '.[chain,dev]'
-pytest                                   # 59 tests, includes the shared golden vectors
+pytest                                   # 63 tests, includes the shared golden vectors
 
 export TRAJRL_WALLET=my-wallet TRAJRL_HOTKEY=my-hotkey
 export TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6   # SN11 production, docs/validator.md "Published hotkeys"

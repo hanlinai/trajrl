@@ -1,6 +1,8 @@
 # SN11 allocation statement — v1
 
-Status: v1. The provider site (`trajrl-provider`) computes and
+Status: v1, centrally settled. Rule `pool-v1` since 2026-11-30: the miners' emission is split in proportion to
+verified unit-hours (docs/superpowers/specs/2026-11-30-pool-split-design.md). Statements before that say
+`baseline-v1` (a price per unit-hour clamped to market references) and are no longer accepted by validators. The provider site (`trajrl-provider`) computes and
 signs one statement per native tempo. Validators (`trajrl_validator`) verify the
 signature, **re-derive every number they can from the statement's own line
 items**, check the rails, and submit the resulting weights. Nothing in the
@@ -39,24 +41,18 @@ verify. The validator verifies against the digest it recomputed itself.
   "netuid": 11,
   "tempo": 1234,                         // native tempo index; must equal envelope
   "window": { "start_block": 0, "end_block": 360, "start_ts": 0, "end_ts": 4320 },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "catalog_version": 1,
-  "rails": {                             // constitution; validator pins and compares
-    "version": 1,
-    "band_bps": 2500,                    // price within ±band of reference median
-    "max_move_bps": 1000,                // price moves at most this vs previous tempo
-    "concentration_bps": 2000,           // max share of emission value per coldkey
-    "bonus_cap_ppm": 200000,             // 20% per-interval bonus cap
-    "bonus_budget_ppm": 100000,          // 10% network bonus budget
-    "bonus_enabled": false
+  "rails": {                             // constitution; validator pins and compares (all four keys)
+    "version": 2,
+    "bonus_enabled": false,
+    "bonus_budget_ppm": 100000,          // 10% network bonus budget (inert while off)
+    "bonus_cap_ppm": 200000              // 20% per-interval bonus cap (inert while off)
   },
   "inputs_digest": "<sha256 hex of the frozen settlement inputs>",
   "prices": [
-    { "class": "sandbox", "spec": "tdx.c3-4", "status": "live",
-      "price_uusd": 280000,              // per reference-unit-hour
-      "prev_price_uusd": 280000,         // null on first tempo
-      "ref_median_uusd": 280000,
-      "sources": [ { "name": "aws", "value_uusd": 270000, "hash": "<sha256>" } ] }
+    { "class": "sandbox", "spec": "tdx.sbx-1", "status": "live",
+      "price_uusd": 1832700 }            // derived: the pool per reference-unit-hour, the same for every spec
   ],
   "emission": {
     "alpha_budget_rao": 147600000000,    // alpha for miners this tempo (1 alpha = 1e9 rao)
@@ -71,26 +67,32 @@ verify. The validator verifies against the digest it recomputed itself.
       "gross_uusd": 0, "net_uusd": 0, "closing_uusd": 0,
       "hotkeys": [
         { "hotkey": "5F…", "uid": 12,    // uid null = unmappable (not registered)
-          "supply": [ { "spec": "tdx.c3-4", "muh": 4000, "eligible_muh": 0 } ],
-          "orders_uusd": 0,
+          "supply": [ { "spec": "tdx.sbx-1", "muh": 4000, "eligible_muh": 0 } ],
+          "orders_uusd": 0,              // must be 0 in pool-v1
           "base_uusd": 0, "bonus_uusd": 0, "gross_uusd": 0,
           "alloc_uusd": 0 } ] }
   ],
   "recycle": { "hotkey": "5Owner…", "uid": 0, "alloc_uusd": 0 },
   "weights": [ ["5F…", 12, 31234], ["5Owner…", 0, 34301] ],  // [hotkey, uid, u16]
   "allocation": null,                    // Eleven's allocation slot (v1: always null)
-  "exceptions": []                       // e.g. ["zero-emission"], ["rail-fallback:price_band"]
+  "exceptions": []                       // e.g. ["zero-emission"]
 }
 ```
 
 ## Derivation (normative)
 
-Let `P[spec]` be `price_uusd` from `prices`. For each hotkey `h`:
+Every `orders_uusd` must be 0 (derivation refuses anything else). Then:
 
 ```
-base_h        = Σ_s  P[s] * muh_s          // 1000
-eligible_h    = Σ_s  P[s] * eligible_muh_s // 1000
+total_muh = Σ over every supply line of every hotkey: muh
+price     = value_uusd * 1000 // total_muh      if total_muh > 0, else 0
+P[spec]   = price for every entry of prices      (stated as prices[].price_uusd)
+base_h    = value_uusd * Σ_s muh_s // total_muh  if total_muh > 0, else 0   (the exact share; dust ≤ 1 per hotkey)
+eligible_h = Σ_s P[s] * eligible_muh_s // 1000
 ```
+
+`price` is what a reference-unit-hour earned, for display and for valuing penalties; each hotkey's base is its
+exact share of the pool, not `price × muh`, so flooring the price loses nothing.
 
 Network bonus (only if `rails.bonus_enabled`, else `b_eff_ppm = 0` and all `eligible_muh` must be 0):
 
@@ -100,7 +102,7 @@ Eligible = Σ_h eligible_h
 b_eff_ppm = 0                                         if Eligible == 0
           = min(bonus_cap_ppm, bonus_budget_ppm * Base // Eligible)   otherwise
 bonus_h  = eligible_h * b_eff_ppm // 1_000_000
-gross_h  = base_h + bonus_h + orders_uusd_h
+gross_h  = base_h + bonus_h
 ```
 
 Per coldkey `c` (all hotkeys of `c` aggregated **before** clipping):
@@ -116,14 +118,7 @@ hotkeys in the denominator**; unmappable shares stay unallocated (they recycle):
 a_h = net * gross_h // G   if uid != null and G > 0   else 0
 ```
 
-Concentration (cap per coldkey, in uusd of emission value):
-
-```
-cap = value_uusd * concentration_bps // 10000
-A_c = Σ a_h ;  if A_c > cap:  a_h = a_h * cap // A_c
-```
-
-Payout cap (never pay more than the emission value; never more than net):
+Payout cap (never pay more than the emission value; never more than net; a guard, since Σ base ≤ value):
 
 ```
 T = Σ all a_h ;  if T > value_uusd:  a_h = a_h * value_uusd // T
@@ -146,19 +141,17 @@ give (65535 − Σ q_i) extra units, one each, by r_i descending, ties by uid as
 
 | Rail | Check |
 |---|---|
-| Integrity | signature, digest, `v`, netuid, tempo == envelope tempo, every derived field equals the stated field, weights sum to 65535 |
+| Integrity | signature, digest, `v`, netuid, tempo == envelope tempo, every derived field (`prices[].price_uusd` included) equals the stated field, weights sum to 65535 |
+| Rule | `rule_version == "pool-v1"` |
 | Monotone | tempo ≥ last applied tempo (anti-replay) |
 | Constitution | `rails` equals the validator's pinned rails |
-| Owner recycle | `recycle.hotkey` equals the validator's pinned owner hotkey |
 | Catalog only | every `supply.spec` is in `prices` with `status == "live"`; no duplicate specs |
-| Price band | `ref_median_uusd` == median of `sources[].value_uusd` (even count: floor of mean of the two middles); `|price − ref| ≤ ref * band_bps // 10000`; if `prev_price_uusd` not null, `|price − prev| ≤ prev * max_move_bps // 10000` |
 | Verified supply only | a hotkey with zero `muh` and zero `orders_uusd` has `alloc_uusd == 0` (implied by derivation) |
 | No self-payment | no hotkey or coldkey in the validator's pinned team list receives alloc > 0 (recycle hotkey excepted) |
-| Concentration | Σ alloc per coldkey ≤ cap |
 | Payout cap | Σ alloc ≤ value_uusd and per coldkey Σ alloc ≤ net |
 | Ledger continuity | if the validator holds the statement for `tempo − 1`, each coldkey's `opening_uusd` equals that statement's `closing_uusd` (0 if absent) |
 
-## Submission policy
+## Follow policy
 
 1. `allocation` present and passes → submit it (v1: never present).
 2. Baseline (`weights`) passes → submit it.

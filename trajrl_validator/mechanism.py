@@ -40,6 +40,8 @@ def strip(result: dict) -> dict:
     r.get("emission", {}).pop("value_uusd", None)
     r.pop("bonus", None)
     r.pop("weights", None)
+    for p in r.get("prices", []):
+        p.pop("price_uusd", None)
     if isinstance(r.get("recycle"), dict):
         r["recycle"].pop("alloc_uusd", None)
     for acct in r.get("accounts", []):
@@ -69,20 +71,37 @@ def u16_weights(entries: list[tuple[str, int, int]], total: int) -> list[list]:
     return [[hk, uid, w] for hk, uid, w, _ in rows]
 
 
+RULE_VERSION = "pool-v1"
+
+
+def pool_price(value: int, total_muh: int) -> int:
+    """pool-v1: the miners' pool per reference-unit-hour (muh is milli-unit-hours, coefficient applied)."""
+    return value * 1000 // total_muh if total_muh > 0 else 0
+
+
 def derive(inp: dict) -> dict:
-    """Recompute every derived field from the settlement inputs."""
+    """Recompute every derived field from the settlement inputs (rule pool-v1)."""
     r = copy.deepcopy(inp)
     rails = r["rails"]
-    prices: dict[str, int] = {}
-    for p in r["prices"]:
-        if p["spec"] in prices:
-            raise StatementError(f"duplicate spec {p['spec']}")
-        prices[p["spec"]] = _int(p["price_uusd"], "price_uusd")
-
     em = r["emission"]
     value = _int(em["alpha_budget_rao"], "alpha_budget_rao") * _int(
         em["alpha_price_uusd"], "alpha_price_uusd") // 1_000_000_000
     em["value_uusd"] = value
+
+    total_muh = 0
+    for acct in r["accounts"]:
+        for hk in acct["hotkeys"]:
+            if _int(hk.get("orders_uusd", 0), "orders_uusd") != 0:
+                raise StatementError("orders_uusd must be 0")
+            for s in hk.get("supply", []):
+                total_muh += _int(s["muh"], "muh")
+    price = pool_price(value, total_muh)
+    prices: dict[str, int] = {}
+    for p in r["prices"]:
+        if p["spec"] in prices:
+            raise StatementError(f"duplicate spec {p['spec']}")
+        p["price_uusd"] = price
+        prices[p["spec"]] = price
 
     bonus_on = bool(rails.get("bonus_enabled"))
     base_total = 0
@@ -108,8 +127,11 @@ def derive(inp: dict) -> dict:
                     raise StatementError("eligible_muh exceeds muh")
                 if not bonus_on and emuh:
                     raise StatementError("eligible_muh while bonus disabled")
-                base += prices[s["spec"]] * muh // 1000
+                base += muh
                 elig += prices[s["spec"]] * emuh // 1000
+            # pool-v1: the exact share of the pool, value * muh_h // total_muh (rounding dust ≤ 1 per hotkey);
+            # price_uusd is the published per-unit-hour figure, not the multiplier.
+            base = value * base // total_muh if total_muh else 0
             hk["base_uusd"] = base
             hk["_elig"] = elig
             base_total += base
@@ -122,14 +144,12 @@ def derive(inp: dict) -> dict:
                     rails["bonus_budget_ppm"] * base_total // elig_total)
     r["bonus"] = {"base_uusd": base_total, "eligible_uusd": elig_total, "b_eff_ppm": b_eff}
 
-    cap = value * rails["concentration_bps"] // 10000
     allocs: list[tuple[dict, int]] = []
     for acct in r["accounts"]:
         g = 0
         for hk in acct["hotkeys"]:
             hk["bonus_uusd"] = hk.pop("_elig") * b_eff // 1_000_000
-            hk["gross_uusd"] = hk["base_uusd"] + hk["bonus_uusd"] + _int(
-                hk.get("orders_uusd", 0), "orders_uusd")
+            hk["gross_uusd"] = hk["base_uusd"] + hk["bonus_uusd"]
             g += hk["gross_uusd"]
         pen = _int(acct["penalties_uusd"], "penalties_uusd")
         opening = _int(acct["opening_uusd"], "opening_uusd")
@@ -139,9 +159,6 @@ def derive(inp: dict) -> dict:
         net = acct["net_uusd"]
         a = [(net * hk["gross_uusd"] // g) if (g > 0 and hk.get("uid") is not None) else 0
              for hk in acct["hotkeys"]]
-        tot = sum(a)
-        if tot > cap:
-            a = [x * cap // tot for x in a]
         for hk, x in zip(acct["hotkeys"], a):
             hk["alloc_uusd"] = x
             allocs.append((hk, x))
@@ -181,7 +198,9 @@ def check_rails(result: dict, *, pinned_rails: dict | None = None,
     except (StatementError, KeyError, TypeError) as e:
         return [f"integrity:derive:{e}"]
 
-    for k in ("emission", "bonus", "accounts", "recycle", "weights"):
+    if result.get("rule_version") != RULE_VERSION:
+        fails.append(f"rule_version:{result.get('rule_version')}")
+    for k in ("emission", "bonus", "prices", "accounts", "recycle", "weights"):
         if derived.get(k) != result.get(k):
             fails.append(f"integrity:{k}")
     if sum(w[2] for w in result.get("weights", [])) != U16:
@@ -200,29 +219,13 @@ def check_rails(result: dict, *, pinned_rails: dict | None = None,
     for p in result["prices"]:
         if p["spec"] in used and p.get("status") != "live":
             fails.append(f"catalog:{p['spec']}")
-        try:
-            ref = median_floor([int(s["value_uusd"]) for s in p.get("sources", [])])
-        except (StatementError, KeyError, TypeError, ValueError):
-            fails.append(f"price_band:{p['spec']}:sources")
-            continue
-        if ref != p.get("ref_median_uusd"):
-            fails.append(f"price_band:{p['spec']}:median")
-        price = p["price_uusd"]
-        if abs(price - ref) > ref * rails["band_bps"] // 10000:
-            fails.append(f"price_band:{p['spec']}:band")
-        prev = p.get("prev_price_uusd")
-        if prev is not None and abs(price - prev) > prev * rails["max_move_bps"] // 10000:
-            fails.append(f"price_band:{p['spec']}:move")
 
     value = result["emission"].get("value_uusd", 0)
-    cap = value * rails["concentration_bps"] // 10000
     team = team_keys or set()
     paid = 0
     for a in result["accounts"]:
         s = sum(h.get("alloc_uusd", 0) for h in a["hotkeys"])
         paid += s
-        if s > cap:
-            fails.append(f"concentration:{a['coldkey']}")
         if s > a.get("net_uusd", 0):
             fails.append(f"payout_cap:{a['coldkey']}")
         if s > 0 and a["coldkey"] in team:

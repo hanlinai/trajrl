@@ -4,46 +4,46 @@
    {
     "closing_uusd": 0,
     "coldkey": "5CK_A",
-    "gross_uusd": 4999960,
+    "gross_uusd": 4734846,
     "hotkeys": [
      {
-      "alloc_uusd": 1999960,
-      "base_uusd": 4999960,
+      "alloc_uusd": 1734846,
+      "base_uusd": 4734846,
       "bonus_uusd": 0,
-      "gross_uusd": 4999960,
+      "gross_uusd": 4734846,
       "hotkey": "5HK_A1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 17857,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
      }
     ],
-    "net_uusd": 1999960,
+    "net_uusd": 1734846,
     "opening_uusd": 3000000,
     "penalties_uusd": 0
    },
    {
-    "closing_uusd": 1720000,
+    "closing_uusd": 199734847,
     "coldkey": "5CK_B",
-    "gross_uusd": 280000,
+    "gross_uusd": 265153,
     "hotkeys": [
      {
       "alloc_uusd": 0,
-      "base_uusd": 280000,
+      "base_uusd": 265153,
       "bonus_uusd": 0,
-      "gross_uusd": 280000,
+      "gross_uusd": 265153,
       "hotkey": "5HK_B1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 1000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 5
@@ -51,20 +51,20 @@
     ],
     "net_uusd": 0,
     "opening_uusd": 0,
-    "penalties_uusd": 2000000
+    "penalties_uusd": 200000000
    }
   ],
   "allocation": null,
   "bonus": {
    "b_eff_ppm": 0,
-   "base_uusd": 5279960,
+   "base_uusd": 4999999,
    "eligible_uusd": 0
   },
   "catalog_version": 1,
   "emission": {
-   "alpha_budget_rao": 147600000000,
-   "alpha_price_uusd": 1490000,
-   "value_uusd": 219924000
+   "alpha_budget_rao": 1000000000,
+   "alpha_price_uusd": 5000000,
+   "value_uusd": 5000000
   },
   "exceptions": [],
   "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -72,82 +72,41 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "price_uusd": 265153,
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "price_uusd": 265153,
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
-   "alloc_uusd": 217924040,
+   "alloc_uusd": 3265154,
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 102,
   "v": 1,
   "weights": [
    [
     "5OWNER",
     0,
-    64939
+    42796
    ],
    [
     "5HK_A1",
     3,
-    596
+    22739
    ]
   ],
   "window": {
@@ -169,7 +128,7 @@
        {
         "eligible_muh": 0,
         "muh": 17857,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
@@ -188,21 +147,21 @@
        {
         "eligible_muh": 0,
         "muh": 1000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 5
      }
     ],
     "opening_uusd": 0,
-    "penalties_uusd": 2000000
+    "penalties_uusd": 200000000
    }
   ],
   "allocation": null,
   "catalog_version": 1,
   "emission": {
-   "alpha_budget_rao": 147600000000,
-   "alpha_price_uusd": 1490000
+   "alpha_budget_rao": 1000000000,
+   "alpha_price_uusd": 5000000
   },
   "exceptions": [],
   "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -210,69 +169,26 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 102,
   "v": 1,
   "window": {

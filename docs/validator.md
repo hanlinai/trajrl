@@ -42,7 +42,13 @@ reproduce and submits what it can.
 8. **Submit.**
    - A new tempo is submitted at once. The same tempo is resubmitted every `TRAJRL_RESUBMIT_BLOCKS` (150) to stay inside `activity_cutoff`.
    - `ExtrinsicResponse.success` is read explicitly: bittensor 10.x responses are always truthy.
-9. **Post a signed heartbeat** to `/api/subnet/v1/validator/heartbeat`, signed with your own hotkey. It carries the tempo, digest, source and rail failures, and the operator's dashboard shows them.
+9. **Post a signed heartbeat** to `/api/subnet/v1/validator/heartbeat` every loop, signed with your own hotkey.
+   - **What it carries:**
+     - the release version (`TRAJRL_VALIDATOR_VERSION` when the image sets it, else the package's);
+     - the tempo, digest and source;
+     - the failures: rail failures, plus `set_weights:not-landed` when a submission did not land. A rate limit just after a restart is normal.
+   - **A failing loop** still posts, with source `error` and `loop:<Exception>`.
+   - **Where it shows:** the public roster `GET /api/subnet/v1/validators` lists every permitted validator as `reporting`, `stale` (more than 15 minutes old) or `silent`.
 
 ## Published hotkeys
 

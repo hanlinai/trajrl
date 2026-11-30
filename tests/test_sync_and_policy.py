@@ -158,3 +158,51 @@ def test_tick_submits_and_refuses_replay(master, tmp_path):
     served["env"] = make_envelope(master, BASIC)
     out = validator.tick(cfg, client, ch, now=1001.0)
     assert not out["submitted"] and len(ch.calls) == 1
+
+
+# ---- 1.0.1: one release version; a heartbeat every loop, failures included ----
+
+def test_release_version_prefers_the_image(monkeypatch):
+    from trajrl_validator import __version__, release_version
+    monkeypatch.delenv("TRAJRL_VALIDATOR_VERSION", raising=False)
+    assert release_version() == __version__ == "1.0.1"
+    monkeypatch.setenv("TRAJRL_VALIDATOR_VERSION", "1.0.1-image")
+    assert release_version() == "1.0.1-image"
+
+
+def test_a_weight_submission_that_does_not_land_is_reported(master, tmp_path):
+    import httpx
+    from trajrl_validator import validator
+    from trajrl_validator.chain import ChainView
+    from trajrl_validator.config import Config
+
+    env = make_envelope(master, BASIC)
+
+    class RefusingChain:
+        def snapshot(self):
+            return ChainView(None, ["5OWNER", "x", "x2", "5HK_A1", "x4", "5HK_B1", "x6", "5HK_A2", "x8", "5HK_C1"], 1000)
+        def set_weights(self, view, **kw):
+            return False
+
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=json.dumps(env).encode())))
+    cfg = Config(wallet="w", hotkey="h", api="http://p", master_hotkey=master.ss58_address,
+                 owner_hotkey="5OWNER", state_file=str(tmp_path / "s.json"), pinned_rails=None)
+    out = validator.tick(cfg, client, RefusingChain(), now=1000.0)
+    assert not out["submitted"] and "set_weights:not-landed" in out["failures"]
+
+
+def test_loop_reports_a_failing_tick(tmp_path):
+    from trajrl_validator import validator
+    from trajrl_validator.config import Config
+
+    cfg = Config(wallet="w", hotkey="h", state_file=str(tmp_path / "s.json"),
+                 heartbeat_file=str(tmp_path / "hb"), master_hotkey="m", owner_hotkey="o")
+    sent = []
+
+    def boom(*a, **k):
+        raise RuntimeError("provider down")
+
+    validator.loop_once(cfg, client=None, chain=None, keypair=lambda: "kp",
+                        post=lambda **kw: sent.append(kw), tick_fn=boom)
+    assert sent and sent[0]["source"] == "error" and sent[0]["failures"] == ["loop:RuntimeError"]
+    assert sent[0]["version"]

@@ -4,156 +4,156 @@
    {
     "closing_uusd": 0,
     "coldkey": "5CK_A",
-    "gross_uusd": 112000000,
+    "gross_uusd": 28800000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 112000000,
+      "alloc_uusd": 28800000,
+      "base_uusd": 28800000,
       "bonus_uusd": 0,
-      "gross_uusd": 112000000,
+      "gross_uusd": 28800000,
       "hotkey": "5HK_A1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 400000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
      }
     ],
-    "net_uusd": 112000000,
+    "net_uusd": 28800000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    },
    {
     "closing_uusd": 0,
     "coldkey": "5CK_B",
-    "gross_uusd": 84000000,
+    "gross_uusd": 21600000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 84000000,
+      "alloc_uusd": 21600000,
+      "base_uusd": 21600000,
       "bonus_uusd": 0,
-      "gross_uusd": 84000000,
+      "gross_uusd": 21600000,
       "hotkey": "5HK_B1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 300000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 5
      }
     ],
-    "net_uusd": 84000000,
+    "net_uusd": 21600000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    },
    {
     "closing_uusd": 0,
     "coldkey": "5CK_C",
-    "gross_uusd": 84000000,
+    "gross_uusd": 43200000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 84000000,
+      "alloc_uusd": 43200000,
+      "base_uusd": 43200000,
       "bonus_uusd": 0,
-      "gross_uusd": 84000000,
+      "gross_uusd": 43200000,
       "hotkey": "5HK_C1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
-        "muh": 150000,
-        "spec": "tdx.c3-8"
+        "muh": 600000,
+        "spec": "tdx.sbx-4"
        }
       ],
       "uid": 9
      }
     ],
-    "net_uusd": 84000000,
+    "net_uusd": 43200000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    },
    {
     "closing_uusd": 0,
     "coldkey": "5CK_D",
-    "gross_uusd": 70000000,
+    "gross_uusd": 18000000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 70000000,
+      "alloc_uusd": 18000000,
+      "base_uusd": 18000000,
       "bonus_uusd": 0,
-      "gross_uusd": 70000000,
+      "gross_uusd": 18000000,
       "hotkey": "5HK_D1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 250000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 11
      }
     ],
-    "net_uusd": 70000000,
+    "net_uusd": 18000000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    },
    {
     "closing_uusd": 0,
     "coldkey": "5CK_E",
-    "gross_uusd": 72800000,
+    "gross_uusd": 18720000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 72800000,
+      "alloc_uusd": 18720000,
+      "base_uusd": 18720000,
       "bonus_uusd": 0,
-      "gross_uusd": 72800000,
+      "gross_uusd": 18720000,
       "hotkey": "5HK_E1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 260000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 12
      }
     ],
-    "net_uusd": 72800000,
+    "net_uusd": 18720000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    },
    {
     "closing_uusd": 0,
     "coldkey": "5CK_F",
-    "gross_uusd": 67200000,
+    "gross_uusd": 17280000,
     "hotkeys": [
      {
-      "alloc_uusd": 24600000,
-      "base_uusd": 67200000,
+      "alloc_uusd": 17280000,
+      "base_uusd": 17280000,
       "bonus_uusd": 0,
-      "gross_uusd": 67200000,
+      "gross_uusd": 17280000,
       "hotkey": "5HK_F1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 240000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 13
      }
     ],
-    "net_uusd": 67200000,
+    "net_uusd": 17280000,
     "opening_uusd": 0,
     "penalties_uusd": 0
    }
@@ -161,7 +161,7 @@
   "allocation": null,
   "bonus": {
    "b_eff_ppm": 0,
-   "base_uusd": 490000000,
+   "base_uusd": 147600000,
    "eligible_uusd": 0
   },
   "catalog_version": 1,
@@ -176,102 +176,61 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "price_uusd": 72000,
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "price_uusd": 72000,
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
    "alloc_uusd": 0,
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 101,
   "v": 1,
   "weights": [
    [
     "5HK_A1",
     3,
-    10923
+    12787
    ],
    [
     "5HK_B1",
     5,
-    10923
+    9591
    ],
    [
     "5HK_C1",
     9,
-    10923
+    19181
    ],
    [
     "5HK_D1",
     11,
-    10922
+    7992
    ],
    [
     "5HK_E1",
     12,
-    10922
+    8312
    ],
    [
     "5HK_F1",
     13,
-    10922
+    7672
    ]
   ],
   "window": {
@@ -293,7 +252,7 @@
        {
         "eligible_muh": 0,
         "muh": 400000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
@@ -312,7 +271,7 @@
        {
         "eligible_muh": 0,
         "muh": 300000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 5
@@ -330,8 +289,8 @@
       "supply": [
        {
         "eligible_muh": 0,
-        "muh": 150000,
-        "spec": "tdx.c3-8"
+        "muh": 600000,
+        "spec": "tdx.sbx-4"
        }
       ],
       "uid": 9
@@ -350,7 +309,7 @@
        {
         "eligible_muh": 0,
         "muh": 250000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 11
@@ -369,7 +328,7 @@
        {
         "eligible_muh": 0,
         "muh": 260000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 12
@@ -388,7 +347,7 @@
        {
         "eligible_muh": 0,
         "muh": 240000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 13
@@ -410,69 +369,26 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 101,
   "v": 1,
   "window": {

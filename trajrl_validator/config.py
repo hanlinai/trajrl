@@ -6,9 +6,8 @@ import json
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_RAILS = {"version": 1, "band_bps": 2500, "max_move_bps": 1000,
-                 "concentration_bps": 2000, "bonus_cap_ppm": 200000,
-                 "bonus_budget_ppm": 100000}
+DEFAULT_RAILS = {"version": 2, "bonus_enabled": False, "bonus_budget_ppm": 100000,
+                 "bonus_cap_ppm": 200000}
 
 
 @dataclass

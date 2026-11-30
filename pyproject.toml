@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "trajrl-validator"
-version = "0.1.0"
+version = "0.2.0"
 description = "TrajRL SN11 validator: verifies the signed allocation statement, re-derives it, checks the rails, sets weights."
 requires-python = ">=3.11"
 dependencies = [

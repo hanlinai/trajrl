@@ -1,0 +1,252 @@
+{
+ "expected": {
+  "accounts": [
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_A",
+    "gross_uusd": 0,
+    "hotkeys": [
+     {
+      "alloc_uusd": 0,
+      "base_uusd": 0,
+      "bonus_uusd": 0,
+      "gross_uusd": 0,
+      "hotkey": "5HK_A1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 3
+     }
+    ],
+    "net_uusd": 0,
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_B",
+    "gross_uusd": 1,
+    "hotkeys": [
+     {
+      "alloc_uusd": 1,
+      "base_uusd": 1,
+      "bonus_uusd": 0,
+      "gross_uusd": 1,
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 7,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "net_uusd": 1,
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_C",
+    "gross_uusd": 219923998,
+    "hotkeys": [
+     {
+      "alloc_uusd": 219923998,
+      "base_uusd": 219923998,
+      "bonus_uusd": 0,
+      "gross_uusd": 219923998,
+      "hotkey": "5HK_C1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1000000000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 9
+     }
+    ],
+    "net_uusd": 219923998,
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   }
+  ],
+  "allocation": null,
+  "bonus": {
+   "b_eff_ppm": 0,
+   "base_uusd": 219923999,
+   "eligible_uusd": 0
+  },
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000,
+   "value_uusd": 219924000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "price_uusd": 219,
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "price_uusd": 219,
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "version": 2
+  },
+  "recycle": {
+   "alloc_uusd": 1,
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 111,
+  "v": 1,
+  "weights": [
+   [
+    "5OWNER",
+    0,
+    0
+   ],
+   [
+    "5HK_B1",
+    5,
+    0
+   ],
+   [
+    "5HK_C1",
+    9,
+    65535
+   ]
+  ],
+  "window": {
+   "end_block": 40432,
+   "end_ts": 1763485184,
+   "start_block": 40071,
+   "start_ts": 1763480852
+  }
+ },
+ "input": {
+  "accounts": [
+   {
+    "coldkey": "5CK_A",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_A1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 3
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "coldkey": "5CK_B",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 7,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "coldkey": "5CK_C",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_C1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1000000000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 9
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   }
+  ],
+  "allocation": null,
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "version": 2
+  },
+  "recycle": {
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 111,
+  "v": 1,
+  "window": {
+   "end_block": 40432,
+   "end_ts": 1763485184,
+   "start_block": 40071,
+   "start_ts": 1763480852
+  }
+ },
+ "name": "dust"
+}

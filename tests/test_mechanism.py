@@ -31,12 +31,13 @@ def _acct(res, ck):
 
 def test_carry_forward_doc_example():
     out = {v["name"]: v["expected"] for v in VECS}["carry_forward"]
+    value = out["emission"]["value_uusd"]           # $5 pool, muh 17857 + 1000
     a = _acct(out, "5CK_A")
-    assert a["gross_uusd"] == 4_999_960   # ≈ $5
-    assert a["net_uusd"] == 1_999_960     # gross 5 − opening 3 → ≈ 2
+    assert a["gross_uusd"] == value * 17857 // 18857
+    assert a["net_uusd"] == a["gross_uusd"] - 3_000_000   # the opening balance comes off the share
     assert a["closing_uusd"] == 0
-    b = _acct(out, "5CK_B")
-    assert b["net_uusd"] == 0 and b["closing_uusd"] == 2_000_000 - 280_000
+    b = _acct(out, "5CK_B")                          # penalty larger than the share: the rest carries
+    assert b["net_uusd"] == 0 and b["closing_uusd"] == 200_000_000 - b["gross_uusd"]
 
 
 def test_unmappable_doc_example():
@@ -44,22 +45,16 @@ def test_unmappable_doc_example():
     a = _acct(out, "5CK_A")
     dead, live = a["hotkeys"]
     assert dead["alloc_uusd"] == 0
-    # gross 100 unmappable + 1 live, net 101 → live gets ≈1, never 101
+    # the unmappable key's share is recycled, never moved to the live key
     assert live["alloc_uusd"] == a["net_uusd"] * live["gross_uusd"] // a["gross_uusd"]
-    assert live["alloc_uusd"] < 1_000_000
-
-
-def test_bonus_capped_at_20pct():
-    out = {v["name"]: v["expected"] for v in VECS}["bonus"]
-    assert out["bonus"]["b_eff_ppm"] == 200_000
+    assert out["recycle"]["alloc_uusd"] >= dead["gross_uusd"]
 
 
 def test_oversupply_never_exceeds_emission():
     out = {v["name"]: v["expected"] for v in VECS}["oversupply"]
     paid = sum(h["alloc_uusd"] for a in out["accounts"] for h in a["hotkeys"])
-    assert paid <= out["emission"]["value_uusd"]
-    cap = out["emission"]["value_uusd"] * 2000 // 10000
-    assert all(sum(h["alloc_uusd"] for h in a["hotkeys"]) <= cap for a in out["accounts"])
+    # no cap, no concentration limit: the whole pool, less at most 1 uusd of dust per hotkey
+    assert out["emission"]["value_uusd"] - len(out["accounts"]) <= paid <= out["emission"]["value_uusd"]
 
 
 def test_median_floor():
@@ -93,24 +88,10 @@ def test_inflated_supply_detected():
     assert any(f.startswith("integrity") for f in check_rails(r))
 
 
-def test_price_out_of_band():
-    r = _basic()
-    r["prices"][0]["price_uusd"] = 400_000
-    r = derive(strip(r))
-    assert "price_band:tdx.c3-4:band" in check_rails(r)
-    assert "price_band:tdx.c3-4:move" in check_rails(r)
-
-
-def test_median_mismatch():
-    r = _basic()
-    r["prices"][0]["ref_median_uusd"] = 1
-    assert "price_band:tdx.c3-4:median" in check_rails(r)
-
-
 def test_planned_spec_not_payable():
     r = _basic()
     r["prices"][0]["status"] = "planned"
-    assert "catalog:tdx.c3-4" in check_rails(r)
+    assert "catalog:tdx.sbx-1" in check_rails(r)
 
 
 def test_unknown_spec_fails_derive():
@@ -121,10 +102,10 @@ def test_unknown_spec_fails_derive():
 
 def test_constitution_pinned():
     r = _basic()
-    r["rails"]["concentration_bps"] = 9000
-    r = derive(strip(r))
-    pinned = {"version": 1, "band_bps": 2500, "max_move_bps": 1000, "concentration_bps": 2000}
-    assert "constitution:concentration_bps" in check_rails(r, pinned_rails=pinned)
+    r["rails"]["bonus_enabled"] = True
+    from trajrl_validator.config import DEFAULT_RAILS
+    assert "constitution:bonus_enabled" in check_rails(r, pinned_rails=DEFAULT_RAILS)
+    assert check_rails(_basic(), pinned_rails=DEFAULT_RAILS) == []
 
 
 def test_self_payment():
@@ -152,3 +133,54 @@ def test_bonus_while_disabled_rejected():
     r = _basic()
     r["accounts"][0]["hotkeys"][0]["supply"][0]["eligible_muh"] = 10
     assert check_rails(r)[0].startswith("integrity:derive")
+
+
+# ---- rule pool-v1: the miners' pool split evenly per verified unit-hour ----
+
+def _vec(name):
+    return copy.deepcopy({v["name"]: v for v in VECS}[name])
+
+
+def test_pool_price_is_value_over_total_muh():
+    out = derive(strip(_vec("two_miners")["expected"]))
+    total_muh = sum(s["muh"] for a in out["accounts"] for h in a["hotkeys"] for s in h["supply"])
+    price = out["emission"]["value_uusd"] * 1000 // total_muh
+    assert {p["price_uusd"] for p in out["prices"]} == {price}
+
+
+def test_solo_miner_takes_the_whole_pool():
+    out = _vec("solo")["expected"]
+    paid = sum(h["alloc_uusd"] for a in out["accounts"] for h in a["hotkeys"])
+    assert out["recycle"]["alloc_uusd"] == out["emission"]["value_uusd"] - paid
+    assert out["recycle"]["alloc_uusd"] <= 1
+
+
+def test_dust_goes_to_recycle_and_weights_sum():
+    out = _vec("dust")["expected"]
+    assert out["recycle"]["alloc_uusd"] < 3
+    assert sum(w[2] for w in out["weights"]) == U16
+
+
+def test_no_supply_prices_zero_and_recycles_all():
+    out = _vec("empty")["expected"]
+    assert all(p["price_uusd"] == 0 for p in out["prices"])
+    assert out["recycle"]["alloc_uusd"] == out["emission"]["value_uusd"]
+
+
+def test_refuses_orders():
+    inp = strip(_vec("two_miners")["expected"])
+    inp["accounts"][0]["hotkeys"][0]["orders_uusd"] = 5
+    with pytest.raises(StatementError, match="orders_uusd"):
+        derive(inp)
+
+
+def test_tampered_price_fails_integrity():
+    out = _vec("two_miners")["expected"]
+    out["prices"][0]["price_uusd"] += 1
+    assert "integrity:prices" in check_rails(out)
+
+
+def test_rejects_baseline_v1():
+    out = _vec("two_miners")["expected"]
+    out["rule_version"] = "baseline-v1"
+    assert "rule_version:baseline-v1" in check_rails(out)

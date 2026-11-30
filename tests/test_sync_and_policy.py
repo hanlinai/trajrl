@@ -110,7 +110,7 @@ def test_extrinsic_ok():
 def test_tick_dry_run(master, tmp_path, monkeypatch):
     import httpx
     from trajrl_validator import validator
-    from trajrl_validator.config import Config
+    from trajrl_validator.config import DEFAULT_RAILS, Config
 
     env = make_envelope(master, BASIC)
 
@@ -121,7 +121,7 @@ def test_tick_dry_run(master, tmp_path, monkeypatch):
     client = httpx.Client(transport=httpx.MockTransport(handler))
     cfg = Config(wallet="w", hotkey="h", api="http://p", master_hotkey=master.ss58_address,
                  owner_hotkey="5OWNER", state_file=str(tmp_path / "s.json"), dry_run=True,
-                 pinned_rails={"version": 1, "band_bps": 2500, "max_move_bps": 1000, "concentration_bps": 2000})
+                 pinned_rails=DEFAULT_RAILS)
     out = validator.tick(cfg, client, chain=None)
     assert out["source"] == "baseline" and out["verify"] == "ok"
     assert out["weights"] == [[w[0], w[2]] for w in BASIC["weights"]]

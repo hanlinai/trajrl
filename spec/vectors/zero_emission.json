@@ -4,26 +4,26 @@
    {
     "closing_uusd": 0,
     "coldkey": "5CK_A",
-    "gross_uusd": 1400000,
+    "gross_uusd": 0,
     "hotkeys": [
      {
       "alloc_uusd": 0,
-      "base_uusd": 1400000,
+      "base_uusd": 0,
       "bonus_uusd": 0,
-      "gross_uusd": 1400000,
+      "gross_uusd": 0,
       "hotkey": "5HK_A1",
       "orders_uusd": 0,
       "supply": [
        {
         "eligible_muh": 0,
         "muh": 5000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
      }
     ],
-    "net_uusd": 1400000,
+    "net_uusd": 0,
     "opening_uusd": 0,
     "penalties_uusd": 0
    }
@@ -31,7 +31,7 @@
   "allocation": null,
   "bonus": {
    "b_eff_ppm": 0,
-   "base_uusd": 1400000,
+   "base_uusd": 0,
    "eligible_uusd": 0
   },
   "catalog_version": 1,
@@ -48,70 +48,29 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "price_uusd": 0,
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "price_uusd": 0,
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
    "alloc_uusd": 0,
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 107,
   "v": 1,
   "weights": [
@@ -140,7 +99,7 @@
        {
         "eligible_muh": 0,
         "muh": 5000,
-        "spec": "tdx.c3-4"
+        "spec": "tdx.sbx-1"
        }
       ],
       "uid": 3
@@ -162,69 +121,26 @@
   "prices": [
    {
     "class": "sandbox",
-    "prev_price_uusd": 280000,
-    "price_uusd": 280000,
-    "ref_median_uusd": 280000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 270000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 280000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 290000
-     }
-    ],
-    "spec": "tdx.c3-4",
+    "spec": "tdx.sbx-1",
     "status": "live"
    },
    {
     "class": "sandbox",
-    "prev_price_uusd": 560000,
-    "price_uusd": 560000,
-    "ref_median_uusd": 560000,
-    "sources": [
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "name": "src0",
-      "value_uusd": 540000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "name": "src1",
-      "value_uusd": 560000
-     },
-     {
-      "hash": "0000000000000000000000000000000000000000000000000000000000000002",
-      "name": "src2",
-      "value_uusd": 580000
-     }
-    ],
-    "spec": "tdx.c3-8",
+    "spec": "tdx.sbx-4",
     "status": "live"
    }
   ],
   "rails": {
-   "band_bps": 2500,
    "bonus_budget_ppm": 100000,
    "bonus_cap_ppm": 200000,
    "bonus_enabled": false,
-   "concentration_bps": 2000,
-   "max_move_bps": 1000,
-   "version": 1
+   "version": 2
   },
   "recycle": {
    "hotkey": "5OWNER",
    "uid": 0
   },
-  "rule_version": "baseline-v1",
+  "rule_version": "pool-v1",
   "tempo": 107,
   "v": 1,
   "window": {

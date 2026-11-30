@@ -12,8 +12,10 @@ reproduce and submits what it can.
    - Verify the **raw** sr25519 signature over `trajrl-sn11:tempo:v1:{netuid}:{tempo}:{digest}` against `TRAJRL_MASTER_HOTKEY`.
    - The signer named in the payload is ignored.
 3. **Refuse replays.** A tempo lower than the last one applied is never submitted.
-4. **Re-derive.** `mechanism.derive(strip(result))` must reproduce the following exactly, using integer arithmetic:
+4. **Re-derive** (rule `pool-v1`: the miners' emission split in proportion to verified unit-hours).
+   `mechanism.derive(strip(result))` must reproduce the following exactly, using integer arithmetic:
    - the emission value
+   - the pool price (`prices[].price_uusd` = value × 1000 // total muh)
    - the bonus
    - every hotkey's base, bonus, gross and alloc
    - every coldkey's net and closing balance
@@ -23,12 +25,11 @@ reproduce and submits what it can.
 
    | Rail | Check |
    |---|---|
+   | Rule | `rule_version` is `pool-v1` (anything else is refused) |
    | Constitution | Rails equal your pinned rails |
    | Catalog only | Every paid spec is in the catalog and live |
-   | Price band | The median is recomputed from the listed sources; the price is inside the band and within the max move |
    | Verified only | Only verified supply is paid |
    | No self-payment | Your `TRAJRL_TEAM_KEYS` are never paid |
-   | Concentration | Each coldkey is within the concentration cap |
    | Payout cap | Total payout respects the cap |
    | Ledger continuity | Each opening balance equals the previous tempo's closing balance (fetched and verified when not cached) |
 
@@ -69,7 +70,7 @@ validator pins the new value, its statements fail the signature check and the va
 | `TRAJRL_API` | `https://provider.trajrl.com` | |
 | `TRAJRL_NETUID` / `TRAJRL_NETWORK` | `11` / `finney` | |
 | `TRAJRL_TEAM_KEYS` | empty | comma-separated hotkeys/coldkeys that must never be paid |
-| `TRAJRL_PINNED_RAILS` | v1 constitution | JSON to override, `off` to disable the constitution check |
+| `TRAJRL_PINNED_RAILS` | rails v2: `{"version": 2, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}` | JSON to override, `off` to disable the constitution check |
 | `TRAJRL_POLL_S` | 60 | |
 | `TRAJRL_RESUBMIT_BLOCKS` | 150 | must stay above `weights_rate_limit` |
 | `TRAJRL_STATE_FILE`, `TRAJRL_HEARTBEAT_FILE` | `/var/lib/trajrl/…` | |

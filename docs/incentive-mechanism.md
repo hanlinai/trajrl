@@ -14,21 +14,25 @@ by `spec/vectors`. The GPU rule is specified in trajrl-provider
 Self-improving AI is limited less by models than by the loop around them: a place to run untrusted agents, compute to
 train and evaluate on, a judge the optimizer cannot reach, and a record anyone can check. SN11 is a Bittensor subnet
 that supplies the compute for that loop: confidential CPU sandboxes today, whole GPU machines next. Miners supply
-machines and set their own prices; users pick a machine and pay. **SN11 pays GPU emission only for hours a user
-actually rents**, so supply follows demand instead of emission paying for idle cards. Every tempo the provider site
-computes one allocation statement from verified records and signs it; every validator re-derives it exactly, checks
-it against published rails, and only then submits weights.
+machines; users rent them. Under the decided rule `pool-v2`, **SN11 pays GPU emission only for hours a user actually
+rents**, so supply follows demand instead of emission paying for idle cards. Every tempo the provider site computes
+one allocation statement from verified records and signs it; every validator re-derives it exactly, checks it against
+published rails, and only then submits weights.
 
-## For miners and validators, in six lines
+## For miners and validators
 
-- **Two slices.** Each tempo the miners' emission is split **80% GPU, 20% CPU**.
-- **CPU sandboxes** share their 20% evenly per verified unit-hour, idle or not.
-- **GPU machines** earn only while rented: rent share plus emission make up `min(your price, reference price)` per
-  hour. An idle GPU machine earns nothing.
+**Today (Live, `pool-v1`):**
+- All miner emission goes to CPU sandbox units, split evenly per verified unit-hour.
+- GPU machines can be taken over but earn nothing yet (section 2).
+- Penalties for faults while a user depends on you; debt follows the coldkey. Collateral is 0.
+- Validators re-derive every number of the signed statement before submitting weights.
+
+**From a published switch tempo (Decided, `pool-v2`):**
+- Each tempo the miners' emission is split **80% GPU, 20% CPU**. CPU income per unit-hour falls to about a fifth.
+- **CPU sandboxes** share their 20% evenly per verified unit-hour, as today.
+- **GPU machines** earn only while rented: with a rent share, the hour pays `min(your price, reference price)` for
+  prices up to twice the reference. An idle GPU machine earns nothing.
 - **Unused GPU emission is recycled**, not spread over whatever exists.
-- **Penalties** for faults while a user depends on you; debt follows the coldkey. Collateral is 0 at launch.
-- **Everything is recomputable.** The statement, its inputs and the rails are public; validators re-derive every
-  number before submitting weights.
 
 ## 1. Why: self-improving AI needs a loop it can trust
 
@@ -65,7 +69,7 @@ SN11 pays only for catalog classes and specifications, each with a written verif
 | Class | What the user gets | How SN11 verifies it | Status |
 |---|---|---|---|
 | **Confidential sandbox** (`tdx.sbx-1`, `-2`, `-4`) | An isolated workspace in an Intel TDX VM: 1, 2 or 4 vCPU at 2 GB a vCPU, runtime image, filesystem, shell, optional agent | Fresh nonce-bound TDX quote, accepted firmware, pinned guest image, sandbox roster, liveness and isolation probes | **Live** |
-| **GPU machine** (`tdx.gpu.<model>x<gpus>`) | A whole machine: all its GPUs passed through into one TDX VM, rented by one user | As the sandbox, plus a GPU probe inside the attested VM (below); NVIDIA attestation of each GPU when the GPUs are in confidential-computing (CC) mode | **Decided** |
+| **GPU machine** (`tdx.gpu.<model>x<gpus>`) | A whole machine: all its GPUs passed through into one TDX VM, rented by one user | As the sandbox, plus NVIDIA attestation of each GPU in confidential-computing (CC) mode (Live); for cards without CC, a GPU probe inside the attested VM (Decided) | Takeover **Live** for CC GPUs, earning 0; non-CC and earning **Decided** |
 | **Sealed judge** | A TDX machine that runs hidden tests and returns a signed score | TDX attestation; seed committed before the run and revealed after | Prototype |
 
 **Every machine runs on an attested TDX host.** The host CPU, memory and disk are confidential in every class. GPU
@@ -76,8 +80,12 @@ confidentiality depends on the card:
 - **No CC** (for example 4090, 5090, A100, RTX PRO 6000 without CC): the host can observe GPU memory and PCIe traffic.
   Shown to users as *CPU confidential, GPU not*.
 
-Both are admitted, as one specification and one price per model and GPU count. Machines without TDX (a bare-metal
-tier with SN11's own OS) are a later phase.
+Both are admitted (Decided), as one specification and one price per model and GPU count. Machines without TDX (a
+bare-metal tier with SN11's own OS) are a later phase.
+
+**GPU machines today (Live).** A machine whose GPUs all pass NVIDIA attestation in CC mode can be taken over. It
+becomes one unit of a *live* `tdx.gpu.<model>x<gpus>` specification with coefficient 0, so under `pool-v1` it earns
+nothing and its penalties are 0. It starts earning at the `pool-v2` switch.
 
 **GPU probe for cards without CC (Decided).** There is no NVIDIA evidence to check, so the admission probe runs inside
 the attested VM, where the miner cannot change it. It reads each GPU's UUID, model, compute capability and SM count
@@ -85,8 +93,8 @@ through the driver, and runs a matrix multiplication on all declared GPUs at onc
 capability and SM count with the model's expected values. The machine's GPU UUIDs (UEIDs for CC cards) are unique
 across live machines: a GPU held by another machine refuses the new one, as a duplicate host identity does.
 
-A new GPU model enters the catalog as *planned* when the first machine is taken over. Its machines wait in admission
-until the operator publishes its reference price; then it is live.
+(Proposal) Under `pool-v2`, a new GPU model enters the catalog as *planned* when the first machine is taken over; its
+machines wait in admission until the operator publishes its reference price, and then it is live.
 
 ### The market: providers set prices, users pick (Decided)
 
@@ -98,7 +106,8 @@ until the operator publishes its reference price; then it is live.
 - A miner may rent its own machine. It is not detected and not forbidden; the GPU formula makes it at best break-even
   (section 3).
 
-Until #337 is deployed, sandboxes use the platform's sizes and prices and CPU earning is unchanged.
+Provider-set shapes and prices are tracked in trajrl-api #343 and not yet deployed; until then sandboxes use the
+platform's sizes and prices. CPU earning does not depend on price in either case.
 
 ### Verify, hand over, keep checking
 
@@ -127,8 +136,8 @@ a hotkey's CPU share = cpu_value × its verified unit-hours / Σ verified CPU un
 ```
 
 A unit is the reference sandbox (1 vCPU, 2 GB); `tdx.sbx-2` counts 2, `tdx.sbx-4` counts 4. A unit online for half
-the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply exists. Occupancy does not change a
-CPU unit's share.
+the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply exists (Live for the whole emission; for the
+20% slice, a proposal). Occupancy does not change a CPU unit's share.
 
 ### GPU slice: rented hours only, one pool weighted by price
 
@@ -136,9 +145,10 @@ Each GPU specification has a **reference price** `ref`: the market price of the 
 operator and signed. For each verified hour a machine is rented at price `p`, with rent share `s` (50%):
 
 ```text
-the miner's total for the hour = min(p, ref)
-  paid as  rent share  s × p                         (from the user's rent)
-      and  emission    max(0, min(p, ref) − s × p)   (the machine's claim on the GPU slice)
+rent share     s × p                            (from the user's rent)
+emission claim max(0, min(p, ref) − s × p)      (the machine's claim on the GPU slice)
+miner total    min(p, ref)    while p ≤ ref / s  (= 2 × ref at s = 50%)
+               s × p          above that (rent share only)
 ```
 
 An idle hour claims nothing. All claims share one pool, the GPU slice:
@@ -151,8 +161,9 @@ The recycled remainder never flows to the CPU slice. Early on, with few rentals,
 **Properties.**
 - **Demand steers supply.** Emission flows to the machines users rent, in proportion to their reference price. A model
   nobody rents earns nothing, so miners add the machines users want. Nobody has to tune per-model quotas.
-- **Your price can lower your emission, never raise it.** Above `ref` the emission stops growing; above `ref / s` it is
-  zero, and anything you earn above that comes from real users' rent.
+- **Your price cannot lift emission above the reference.** The claim grows with `p` up to `p = ref`, where it
+  reaches its maximum `(1 − s) × ref`; above that it falls, and is zero from `ref / s`. Anything earned above `ref`
+  comes from real users' rent.
 - **Self-rental cannot make money.** Renting your own machine at `p` costs `p` and returns at most `min(p, ref) ≤ p`
   (less when the pool is split pro rata). An idle machine and a self-rented one are both at zero gain.
 - **Cheap rentals earn little, by choice.** A miner who prices low gets a low total; there is no floor.
@@ -176,9 +187,11 @@ Reference prices `h100x8` $16/h, `b300x8` $48/h; rent share 50%:
 | H100x8, idle | — | $0 | $0 |
 | B300x8, rented at $40/h | $20 | min(40, 48) − 20 = $20 | $40 |
 | B300x8, rented at $60/h | $30 | min(60, 48) − 30 = $18 | $48 |
-| B300x8, self-rented at $48/h | $24 | $24 | $48 back for $48 paid: 0 |
 
 Claims $38 ≤ $139: paid in full, $101 recycled. If rented machines claimed $278/h, each claim would be paid half.
+
+Separately: a B300x8 self-rented at $48/h pays $48 and gets back $24 of rent share and a $24 claim, $48 in all: no
+gain, and less if the pool is split pro rata.
 
 ### Why each rule
 
@@ -205,33 +218,41 @@ Claims $38 ≤ $139: paid in full, $101 recycled. If rented machines claimed $27
 
 Comparison as of 2026-12-07 source code and public documents.
 
-## 5. The statement, the rails and validators (Live; `pool-v2` Decided)
+## 5. The statement, the rails and validators
 
 Every native tempo the provider site computes one **allocation statement** (`spec/statement-v1.md`) and signs it with
-the master hotkey. It holds the emission and alpha price, each hotkey's verified supply (and, for GPU, rented time at
-each rental's price), penalties, carried balances, the reference prices, the rails, and the resulting weights.
-Validators verify the signature, strip every derived field, **re-derive it from the line items**, and check the rails:
+the master hotkey (Live). It holds the emission and alpha price, each hotkey's verified supply, penalties, carried
+balances, the catalog prices, the rails, the resulting weights, and `inputs_digest`, the hash of the frozen
+settlement inputs. Under `pool-v2` it also holds GPU reference prices and each GPU line's rented time at each
+rental's price. Validators verify the signature, strip every derived field, **re-derive it from the line items**, and
+check the rails.
+
+**Rails (Live, `pool-v1`):**
 
 | Rail | Rule |
 |---|---|
-| Integrity | Every derived number equals the re-derivation; weights sum to 65535. |
-| Constitution | The rails (`gpu_share_ppm`, `rent_share_ppm`, and the inert bonus fields) equal the pinned values. |
-| Catalog only | Supply counts only for live catalog specifications. |
-| Rented within verified | A GPU line's rented time cannot exceed its verified time. |
-| Payout cap | Total paid is at most the tempo's emission value; the rest goes to the recycle hotkey. |
-| No self-payment | Team keys receive nothing. |
+| Integrity | Signature, digest, netuid and tempo; every derived number equals the re-derivation; weights sum to 65535. |
+| Rule | `rule_version` is one the validator implements (today `pool-v1`). |
+| Monotone | The tempo is not older than the last one applied (anti-replay). |
+| Constitution | The rails equal the validator's pinned rails (today v2: the inert bonus fields). |
+| Catalog only | Supply counts only for live catalog specifications; no duplicate specifications. |
 | Verified only | A hotkey with no verified supply receives nothing. |
-| Continuity | Each coldkey's opening balance equals its previous closing balance. |
+| Payout cap | Each coldkey's allocation is at most its net; the total is at most the tempo's emission value. |
+| No self-payment | Team keys receive nothing. |
+| Recycle | The recycle hotkey is the pinned owner hotkey. |
+| Continuity | Each coldkey's opening balance equals its previous closing balance; a carried balance cannot be dropped. |
 
-If a statement fails any rail, is missing, or carries a rule version the validator does not implement, the validator
-does not submit its weights: it resubmits the last vector that landed on chain, or, with none, gives all weight to the
-owner (recycle) hotkey (`trajrl_validator/rails.py`, `docs/validator.md`). The statement's `allocation` slot, reserved
-for an agent's allocation that must pass the same rails, is empty. Inputs a validator cannot
-recompute (alpha price, reference prices, verified intervals and rentals) are signed and published with the statement;
-their digest is part of it.
+**Added by `pool-v2` (Decided):** the pinned rails gain `gpu_share_ppm` and (proposal) `rent_share_ppm`; a GPU line's
+rented time cannot exceed its verified time; validators accept both `pool-v1` and `pool-v2` until the switch tempo.
 
-Rule versions: validators accept exactly the rules they implement. During the switch they accept both `pool-v1` and
-`pool-v2`; the switch tempo is published in advance.
+If a statement fails any rail or is missing, the validator does not submit its weights: it resubmits the last vector
+that landed on chain, or, with none, gives all weight to the owner (recycle) hotkey (`trajrl_validator/rails.py`,
+`docs/validator.md`). The statement's `allocation` slot, reserved for an agent's allocation that must pass the same
+rails, is empty. Weight held by hotkeys no longer registered on the validator's metagraph moves to the owner uid.
+
+**What validators cannot check.** Service records (which intervals were verified), incidents, rentals and the alpha
+price are platform-signed evidence. Only their digest is published in the statement; the inputs themselves are not
+served today. Validators recompute everything derivable from the statement, not the truth of its inputs.
 
 ## 6. Rules for miners
 
@@ -239,10 +260,11 @@ Rule versions: validators accept exactly the rules they implement. During the sw
 
 - **CPU (Live).** A TDX machine is carved into reference units after a preflight; every unit of a live specification is
   admitted, with no capacity budget (`pool-v1`). One host identity per live machine.
-- **GPU (Decided).** A GPU machine is one unit of `tdx.gpu.<model>x<gpus>`, rented whole. Its model must be live (that
-  is, priced). Its GPU ids must be unique across live machines.
+- **GPU.** A GPU machine is one unit of `tdx.gpu.<model>x<gpus>`, rented whole (Live for CC GPUs). Its GPU ids must be
+  unique across live machines (Live). Non-CC GPUs and the priced-model gate are Decided / proposal (section 2).
 - Units start on probation, which ends 7 days after admission if the unit had no attributable incident.
-- Splitting a host must not increase contribution or create overlapping resources.
+- Each resource has a persistent id and binding. Splitting a host must not increase contribution or create overlapping
+  resources.
 
 | State | Contribution and obligations |
 |---|---|
@@ -251,18 +273,21 @@ Rule versions: validators accept exactly the rules they implement. During the sw
 | Serving | CPU: as ready. GPU: earns its rented-hour claim. |
 | Faulted | Nothing for unavailable intervals; confirmed user-impacting miner faults add penalties. |
 | Suspended | No new assignments; existing service may continue. |
-| Draining | Existing obligations finish; then retirement. |
+| Draining (approved exit) | Keeps earning as ready capacity while it drains, even if the floor was lowered for release. |
 | Retired | Nothing; withdrawal of any collateral is a separate status. |
 
-### Penalties
+### Penalties (Live; the GPU value Decided)
 
 If you are responsible for an interruption while a user depends on your resource:
 
 - you earn nothing for the interruption;
-- a deduction applies: the unit's hourly value × the downtime × the multiplier. The hourly value is the CPU slice's
-  price per unit-hour for CPU units, and the specification's reference price for GPU machines;
+- a deduction applies: the unit's hourly value × the downtime × the multiplier, and it can exceed the tempo's gross;
+- **hourly value, CPU (Live):** the tempo's pool price per unit-hour × the unit's coefficient, with the penalized
+  downtime counted back into the pool's total so a thin pool cannot make one outage cost many tempos;
+- **hourly value, GPU (Decided):** the specification's reference price;
 - the multiplier starts at 2× and doubles per attributable incident within 24 hours, up to 8×. Incidents of one
-  machine whose spans overlap are one event.
+  machine whose spans overlap are one event; overlapping downtime on one resource is deducted once, at the highest
+  multiplier. Disputed and non-attributable incidents are excluded.
 
 Penalties offset contribution per coldkey, and any uncovered balance carries forward:
 
@@ -272,32 +297,38 @@ closing = max(0, opening balance + current penalties − gross)
 ```
 
 All hotkeys under one coldkey share one account. Adding hotkeys, removing machines or going offline does not erase
-the balance; an official coldkey swap carries it over. Deductions never debit collateral principal directly.
+the balance; an official coldkey swap carries it over. Ownership is resolved at service time, so a reused UID does not
+inherit another miner's debt. Deductions never debit collateral principal directly.
 
-**Fault evidence.** An incident starts at evidence-supported unavailability and ends at valid restoration of the
-user's environment and data, or at the user's release. An empty replacement is not a restoration. Platform-caused
-delays and shared provider or validator failures are not miner faults. Idle downtime stops contribution without a user
-incident. Each deduction is identified by incident, resource, coldkey and source tempo, persisted so retries do not
-apply it twice; late evidence belongs to its source tempo.
+**Fault evidence and corrections.** An incident starts at evidence-supported unavailability and ends at valid
+restoration of the user's environment and data, or at the user's release. An empty replacement is not a restoration.
+Platform-caused delays and shared provider or validator failures are not miner faults. Idle downtime stops
+contribution without a user incident. Each deduction is identified by incident, resource, coldkey and source tempo,
+persisted so retries do not apply it twice; uncertain attribution stays disputed; late evidence belongs to its source
+tempo. Finalized records are corrected by versioned adjustments, not by rewriting history. Re-admission after a fault
+needs repair, verification and an observation period.
 
-### Collateral
+### Collateral (Live: 0)
 
 **At launch the collateral per unit is 0.** Units activate once verified; penalties are carried as debt against the
 coldkey's future contribution. When a non-zero amount is published (in advance, with time to lock it):
 
 ```text
-required collateral = Σ admitted units × collateral per unit (× coefficient)
+required collateral = Σ admitted units × collateral per unit × coefficient
 release             = min(max(0, L − F), k × E)
 ```
 
-for locked alpha `L`, the miner-set floor `F`, the entry's release ratio `k` and emission `E` that triggers release.
-Collateral is checked per hotkey; a sibling hotkey's funds do not count. Normal operation requires `L ≥ R` and
-`F ≥ R` for the current requirement `R`. If coverage falls short without an approved exit, new assignments stop and
-affected contribution stops until it recovers; existing users are protected. GPU machines will carry higher amounts.
+for locked alpha `L`, the miner-set floor `F`, the release ratio `k` read from the actual collateral entry, and
+emission `E` that triggers release. Collateral is checked per hotkey; a sibling hotkey's funds do not count. Normal
+operation requires `L ≥ R` and `F ≥ R` for the current requirement `R`, including approved exit obligations. The
+owning coldkey signs collateral additions and floor reductions. If coverage falls short without an approved exit, new
+assignments stop and affected contribution stops until it recovers; existing users are protected. Before accepting
+funds, each entry's release ratio, locked amounts and a conservative exit runway are disclosed. Amounts for GPU
+machines are open.
 
 ### Tempo
 
-A tempo is the subnet's native accounting cycle (360 blocks, about 72 minutes). Service is recorded in timestamped
+A tempo is the subnet's native accounting cycle (tempo + 1 = 361 blocks, about 72 minutes; Live). Service is recorded in timestamped
 seconds, split at confirmed tempo boundaries; windows include their start and exclude the next boundary. A unit
 admitted mid-tempo earns only its verified time. Contribution and penalties are finalized after the tempo ends;
 weights are submitted after finalization and take effect with the chain's activation delay.
@@ -317,6 +348,14 @@ to the recycle hotkey.
 
 Shutdown clearance is not withdrawal: with no emission, unreleased collateral stays locked. Debt stays with the
 coldkey.
+
+### Records
+
+The ledger keeps, per tempo and in order: rule and catalog versions; each resource's id, binding, state and verified
+intervals; collateral observations; incidents with responsibility, multiplier and disputes; each coldkey's opening
+balance, gross, deductions, net and closing balance; the statement, its input digest, signature and submission.
+Intervals of one resource cannot overlap; rented time cannot exceed verified time; a resource or GPU cannot be
+counted twice. Validators that disagree on boundaries or the input digest stop and replay.
 
 ## 7. Eleven
 
@@ -357,7 +396,7 @@ Limits that users and miners should know:
 | Fake supply: a machine claims GPUs, a model or TDX it lacks | TDX attestation; the GPU probe runs inside the attested VM; NVIDIA attestation for CC cards; nothing earned without verification |
 | The same GPU or machine registered twice | GPU ids and host identity unique across live machines |
 | Self-dealing: a miner rents its own GPU machine | `min(p, ref)` total with the rent share inside it: never a gain |
-| A miner sets a huge price to inflate emission | Emission is capped at `ref − s × p` and falls to 0 above `ref / s` |
+| A miner sets a huge price to inflate emission | The claim peaks at `(1 − s) × ref` at `p = ref` and is 0 from `ref / s` |
 | Paying for idle or unwanted hardware | Idle GPU earns nothing; unused GPU slice recycled |
 | A wrong reference price | Signed and published each tempo; the pool's pro-rata split bounds overpayment; changes are reviewed |
 | A miner drops a user mid-rental | Penalty at the reference price with escalating multiplier; debt follows the coldkey |
@@ -375,11 +414,12 @@ Limits that users and miners should know:
 Before `pool-v2` goes live:
 
 1. **Hardware validation** of a non-CC GPU passed through into a TDX VM: CUDA works, and the GPU probe's results
-   (trajrl-api #142).
+   (trajrl-api #142, the GPU hardware-day checklist).
 2. **Contract changes:** records carry rented time per rental price; the takeover fact carries `cc` and GPU UUIDs.
 3. **Validator release** implementing `pool-v2`, with vectors; deployed by the validators that follow SN11.
 4. **Published:** reference prices per GPU specification, the switch tempo, and the CPU income change it brings.
-5. **Rent share payout** designed and live (trajrl-provider #50).
+5. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent
+   share as part of the miner's total.
 
 Open: reference prices, the switch tempo, the rent share for CPU slots, GPU collateral amounts.
 
@@ -391,7 +431,11 @@ Open: reference prices, the switch tempo, the rent share for CPU slots, GPU coll
 - **2026-11-30, `pool-v1`.** The owner judged market-anchored prices meaningless for a fixed emission and the burn too
   large: all miner emission split evenly per verified unit-hour; price bands, concentration cap, orders and the bonus
   removed; no admission budget.
-- **2026-12-04.** Providers set their own shapes and prices; users pick a machine (trajrl-api #343).
+- **Dropped from the document, not from code:** the pause of new assignments after a third incident in 24 hours
+  exists in code but has no callers, so it is not enforced; it is no longer described. The 2026-11 exit-sizing
+  calibration (based on the bonus and a 700-unit ceiling) is superseded.
+- **2026-12-04 (decided, not deployed).** Providers set their own shapes and prices; users pick a machine
+  (trajrl-api #343).
 - **2026-12-09, `pool-v2`.** GPU machines added, as their own 80% slice paid only for rented hours, with a 50% rent
   share; GPU CC optional on a TDX host. Research behind it: Lium (SN51) and Targon (SN4) mechanisms, compared in
   section 4.

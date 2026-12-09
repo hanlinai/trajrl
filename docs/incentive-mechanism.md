@@ -30,8 +30,9 @@ published rails, and only then submits weights.
 **From a published switch tempo (Decided, `pool-v2`):**
 - Each tempo the miners' emission is split **80% GPU, 20% CPU**. CPU income per unit-hour falls to about a fifth.
 - **CPU sandboxes** share their 20% evenly per verified unit-hour, as today.
-- **GPU machines** earn only while rented: with a rent share, the hour pays `min(your price, reference price)` for
-  prices up to twice the reference. An idle GPU machine earns nothing.
+- **GPU machines** are rented only through users' prepaid requests: onboarded machines bid, the lowest bid wins.
+- A rented GPU hour pays, rent share included, `min(your winning bid, reference price)` for bids up to twice the
+  reference. An idle GPU machine earns nothing.
 - **Unused GPU emission is recycled**, not spread over whatever exists.
 
 ## 1. Why: self-improving AI needs a loop it can trust
@@ -96,18 +97,44 @@ across live machines: a GPU held by another machine refuses the new one, as a du
 (Proposal) Under `pool-v2`, a new GPU model enters the catalog as *planned* when the first machine is taken over; its
 machines wait in admission until the operator publishes its reference price, and then it is live.
 
-### The market: providers set prices, users pick (Decided)
+### The market
 
-- A provider declares what it rents out and at what price: CPU slots of its own shape, or a GPU machine whole
-  (trajrl-api #337, trajrl-provider #49).
-- Users pick from one list of machines and pay the provider's price, from a prepaid balance.
-- **A share of the rent goes to the miner: 50% at launch for GPU machines.** How it is paid out (currency, schedule)
-  is a separate design (trajrl-provider #50); whether CPU slots get a rent share is open there.
-- A miner may rent its own machine. It is not detected and not forbidden; the GPU formula makes it at best break-even
-  (section 3).
+**CPU slots (Decided, not deployed).** A provider declares CPU slots of its own shape and price; users pick from a
+list and pay that price (trajrl-api #337, #343). Until it is deployed, sandboxes use the platform's sizes and prices.
+CPU earning does not depend on price either way.
 
-Provider-set shapes and prices are tracked in trajrl-api #343 and not yet deployed; until then sandboxes use the
-platform's sizes and prices. CPU earning does not depend on price in either case.
+**GPU machines: requests and bidding (Decided).** GPU machines are rented **only** through requests; there is
+no list to rent from directly. Demand comes first, and miners compete to serve it:
+
+1. **Request.** A user states what they need: GPU model and count per machine, number of machines, duration, optional
+   hard requirements (memory, disk, bandwidth, region), and a maximum price per machine-hour. The user prepays the
+   maximum price × machines × duration.
+2. **Bidding window.** The request is published to all miners. Any machine that is already onboarded, verified, idle
+   and matches the request may bid a price per machine-hour, at most the user's maximum. A machine holds at most one
+   live bid; winning one withdraws its others. Miners may onboard new machines during the window to bid.
+   (Proposal: a 12-hour window.)
+3. **Award.** When the window closes, the lowest prices win; equal prices are ordered by reliability. A request for
+   several machines takes the lowest bids in order.
+4. **Acceptance by the platform.** Each winning machine gets a fresh verification (TDX attestation and the GPU probe)
+   against the request's published requirements. If it passes, it is handed to the user and the rental starts. If it
+   fails, it loses the award to the next bid, without a penalty, since no user was yet affected; a machine that
+   repeatedly fails at award is charged an attributable incident (proposal).
+5. **Billing.** The user pays the winning price; the difference from the prepaid maximum returns to their balance.
+   Machines the bids could not cover are refunded, or the user extends the window (proposal).
+
+**Reliability (proposal).** Per coldkey over the last 30 days: the share of rented time the machines were available,
+and the number of attributable incidents. Published, so each miner can see its own.
+
+**Rent share.** **50% of the rent goes to the miner** (Decided). How it is paid out (currency, schedule) is a separate
+design (trajrl-provider #50); whether CPU slots get a rent share is open there.
+
+**Self-dealing.** A miner may post a request and win it with its own machine. It is not detected and not forbidden;
+the GPU formula makes it at best break-even (section 3).
+
+**Why bidding.** Idle GPUs earn nothing, so a miner keeps a machine onboarded only to win requests: supply is pulled by
+prepaid demand, and the price is set by competition among verified machines. The user learns the start time when the
+window closes and can plan around it; acceptance is objective because the requirements are published before anyone
+bids.
 
 ### Verify, hand over, keep checking
 
@@ -142,7 +169,7 @@ the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply
 ### GPU slice: rented hours only, one pool weighted by price
 
 Each GPU specification has a **reference price** `ref`: the market price of the whole machine per hour, set by the
-operator and signed. For each verified hour a machine is rented at price `p`, with rent share `s` (50%):
+operator and signed. For each verified hour a machine is rented at price `p` (its winning bid), with rent share `s` (50%):
 
 ```text
 rent share     s × p                            (from the user's rent)
@@ -212,7 +239,8 @@ gain, and less if the pool is split pro rata.
 |---|---|---|---|
 | Idle GPU | Paid ~65–80% of market rate, diluted by per-model caps | Paid in full, per-model USD budget | **Paid nothing** |
 | Rented GPU | Rent (90–95%) plus a small rented pool | Same as idle | Rent share plus emission top-up, together `min(p, ref)` |
-| Who decides which models get paid | Operators tune per-model caps and rates by hand | Operators set target cards and prices per model | **Users, by renting** |
+| Who decides which models get paid | Operators tune per-model caps and rates by hand | Operators set target cards and prices per model | **Users, by prepaid requests** |
+| How a user gets a GPU | Picks a listed machine | Through Targon's own products | **Posts a request; verified miners bid; lowest bid wins** |
 | Isolation | Docker; TDX optional, GPU attestation logged only | TargonOS, TDX/SEV and GPU CC required | TDX required; GPU CC optional and disclosed |
 | Weights | One validator; others copy | Validators forward evidence to a closed service | Every validator re-derives a signed statement |
 
@@ -404,10 +432,14 @@ Limits that users and miners should know:
 
 ## 10. What the product shows
 
-- **Users:** each machine's class, model, GPU confidentiality, price, verification record and status.
+- **Users:** their requests, the bids' outcome and start time; each machine's class, model, GPU confidentiality,
+  price, verification record and status.
 - **Providers:** per machine, its specification, admission status, verified and rented hours, contribution,
   penalties and probation; per coldkey, gross, deductions and carried balance.
-- **Public:** every statement, its inputs and digest, the catalog with reference prices, and the rails.
+- **Miners:** open GPU requests with their requirements, maximum price and window; their own bids and awards;
+  their reliability.
+- **Public:** every statement and its input digest, the catalog with reference prices, the rails, and the record of
+  requests and awards.
 
 ## 11. Launch gates and open parameters
 
@@ -416,12 +448,14 @@ Before `pool-v2` goes live:
 1. **Hardware validation** of a non-CC GPU passed through into a TDX VM: CUDA works, and the GPU probe's results
    (trajrl-api #142, the GPU hardware-day checklist).
 2. **Contract changes:** records carry rented time per rental price; the takeover fact carries `cc` and GPU UUIDs.
-3. **Validator release** implementing `pool-v2`, with vectors; deployed by the validators that follow SN11.
-4. **Published:** reference prices per GPU specification, the switch tempo, and the CPU income change it brings.
-5. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent
+3. **Requests and bidding** built across the platform and the provider site (its own design document).
+4. **Validator release** implementing `pool-v2`, with vectors; deployed by the validators that follow SN11.
+5. **Published:** reference prices per GPU specification, the switch tempo, and the CPU income change it brings.
+6. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent
    share as part of the miner's total.
 
-Open: reference prices, the switch tempo, the rent share for CPU slots, GPU collateral amounts.
+Open: reference prices, the switch tempo, the rent share for CPU slots, GPU collateral amounts, the bidding window
+and the reliability definition.
 
 ## 12. History
 
@@ -436,6 +470,7 @@ Open: reference prices, the switch tempo, the rent share for CPU slots, GPU coll
   calibration (based on the bonus and a 700-unit ceiling) is superseded.
 - **2026-12-04 (decided, not deployed).** Providers set their own shapes and prices; users pick a machine
   (trajrl-api #343).
-- **2026-12-09, `pool-v2`.** GPU machines added, as their own 80% slice paid only for rented hours, with a 50% rent
+- **2026-12-09, `pool-v2`.** GPU machines added, rented only through prepaid requests and bidding, as their
+  own 80% slice paid only for rented hours, with a 50% rent
   share; GPU CC optional on a TDX host. Research behind it: Lium (SN51) and Targon (SN4) mechanisms, compared in
   section 4.

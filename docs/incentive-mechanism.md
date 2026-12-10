@@ -31,8 +31,9 @@ published rails, and only then submits weights.
 - Each tempo the miners' emission is split **80% GPU, 20% CPU**. CPU income per unit-hour falls to about a fifth.
 - **CPU sandboxes** share their 20% evenly per verified unit-hour, as today.
 - **GPU machines** are rented only through users' prepaid requests: onboarded machines bid, the lowest bid wins.
-- A rented GPU hour pays, rent share included, `min(your winning bid, reference price)` for bids up to twice the
-  reference. An idle GPU machine earns nothing.
+- With each bid the miner picks its rent share, 50% to 95% in 5% steps. A rented hour pays that share of the winning
+  bid in rent, plus emission of up to twice the platform's share (up to 1.5× the bid at 50%). An idle GPU machine
+  earns nothing.
 - **Unused GPU emission is recycled**, not spread over whatever exists.
 
 ## 1. Why: self-improving AI needs a loop it can trust
@@ -125,16 +126,16 @@ no list to rent from directly. Demand comes first, and miners compete to serve i
 **Reliability (proposal).** Per coldkey over the last 30 days: the share of rented time the machines were available,
 and the number of attributable incidents. Published, so each miner can see its own.
 
-**Rent share.** **50% of the rent goes to the miner** (Decided). How it is paid out (currency, schedule) is a separate
+**Rent share.** **The miner picks its share of the rent with each bid, 50% to 95% in 5% steps** (Decided). How it is paid out (currency, schedule) is a separate
 design (trajrl-provider #50); whether CPU slots get a rent share is open there.
 
 **Self-dealing.** A miner may post a request and win it with its own machine. It is not detected and not forbidden;
-the GPU formula makes it at best break-even (section 3).
+it can pay while the GPU slice has room (section 3), and that is accepted.
 
 **The operator's own demand (Decided, 2026-12-10).** The GPU market is demand-driven from launch, and its first
 demand is the operator's own: SN11's team needs GPU machines and rents them like any user, through prepaid requests
-at the same rules. The operator is a user here, not a miner: it pays the full winning price, the miner gets the rent
-share and the emission top-up, and the platform's half of the rent stays with the operator. (Proposal) Requests from
+at the same rules. The operator is a user here, not a miner: it pays the full winning price, the miner gets its rent
+share and the emission on top, and the platform's share of the rent stays with the operator. (Proposal) Requests from
 operator accounts are marked as such in the public record, with their totals per tempo, so anyone can see how much
 of the GPU slice the operator's own rentals drew.
 
@@ -178,14 +179,24 @@ the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply
 Each GPU specification has a **reference price** `ref`: the market price of the whole machine per hour, set by the
 operator and signed. At launch it is the number of GPUs × Lium's (SN51) listing price per GPU-hour, from the table its
 validator pins (lium-core 0.1.8; for example B300 $5.10, B200 $4.25, H200 $2.85, H100 SXM $1.494, RTX 4090 $0.30),
-refreshed when Lium publishes a new one; the full table is in the catalog. For each verified hour a machine is rented at price `p` (its winning bid), with rent share `s` (50%):
+refreshed when Lium publishes a new one; the full table is in the catalog.
+
+With each bid the miner chooses its **rent share** `s`: 50%, 55%, …, 95%. For each verified hour a machine is rented
+at price `p` (its winning bid):
 
 ```text
-rent share     s × p                            (from the user's rent)
-emission claim max(0, min(p, ref) − s × p)      (the machine's claim on the GPU slice)
-miner total    min(p, ref)    while p ≤ ref / s  (= 2 × ref at s = 50%)
-               s × p          above that (rent share only)
+rent share     s × p                            (from the user's rent; the platform keeps (1 − s) × p)
+emission claim 2 × (1 − s) × min(p, ref)        (the machine's claim on the GPU slice; a ceiling)
+miner total    s × p + claim × f                (f = 1 while the slice covers all claims, else the pro-rata factor)
 ```
+
+| Share `s` | Rent | Claim (p ≤ ref) | Total at f = 1 | Platform keeps |
+|---:|---:|---:|---:|---:|
+| 50% | 0.50p | 1.00p | 1.50p | 0.50p |
+| 75% | 0.75p | 0.50p | 1.25p | 0.25p |
+| 95% | 0.95p | 0.10p | 1.05p | 0.05p |
+
+(The cap of the price at `ref` inside the claim is a proposal.)
 
 An idle hour claims nothing. All claims share one pool, the GPU slice:
 
@@ -197,14 +208,15 @@ The recycled remainder never flows to the CPU slice. Early on, with few rentals,
 **Properties.**
 - **Demand steers supply.** Emission flows to the machines users rent, in proportion to their reference price. A model
   nobody rents earns nothing, so miners add the machines users want. Nobody has to tune per-model quotas.
-- **Your price cannot lift emission above the reference.** The claim grows with `p` up to `p = ref`, where it
-  reaches its maximum `(1 − s) × ref`; above that it falls, and is zero from `ref / s`. Anything earned above `ref`
-  comes from real users' rent.
-- **Self-rental cannot make money.** Renting your own machine at `p` costs `p` and returns at most `min(p, ref) ≤ p`
-  (less when the pool is split pro rata). An idle machine and a self-rented one are both at zero gain.
+- **You choose between rent and emission.** A low share earns more while the slice has room (`f > 0.5`); a high
+  share earns more when it is crowded (`f < 0.5`). The platform's take moves with that choice.
+- **Your price cannot lift emission above the reference.** The claim stops growing at `p = ref`, where it is at most
+  `ref` (share 50%): emission per machine-hour is bounded by the hardware (proposal).
+- **Self-rental can pay, and is allowed.** Renting your own machine at `p ≤ ref` with share `s` nets
+  `(1 − s) × p × (2f − 1)`: a gain while `f > 0.5`, nothing at `f = 0.5`, a loss below. Self-rentals are expected to
+  fill the slice until `f` is about 0.5. The machine is still a real, verified machine held for the term, and the
+  platform's share of its rent is real revenue.
 - **Cheap rentals earn little, by choice.** A miner who prices low gets a low total; there is no floor.
-- **Rent stretches emission.** Users pay part of every rented hour, so the same slice covers more rented machines than
-  if emission paid all of it.
 
 ### Worked example
 
@@ -216,20 +228,20 @@ Tempo 26813 (2026-12-09): 148.01 α at $1.41, about $174 an hour of miner emissi
 | CPU slice | $174/h | $35/h |
 | CPU price per unit-hour | $0.072 | $0.0145 |
 
-Reference prices `h100x8` $11.952/h, `b300x8` $40.80/h; rent share 50%:
+Reference prices `h100x8` $11.952/h, `b300x8` $40.80/h:
 
-| Machine this hour | Rent share | Emission claim | Miner total |
-|---|---:|---:|---:|
-| H100x8, idle | — | $0 | $0 |
-| B300x8, rented at $36/h | $18 | min(36, 40.80) − 18 = $18 | $36 |
-| B300x8, rented at $50/h | $25 | min(50, 40.80) − 25 = $15.80 | $40.80 |
+| Machine this hour | Share | Rent share | Emission claim | Miner total |
+|---|---:|---:|---:|---:|
+| H100x8, idle | — | — | $0 | $0 |
+| B300x8, rented at $36/h | 50% | $18 | 2 × 0.5 × 36 = $36 | $54 |
+| B300x8, rented at $50/h | 80% | $40 | 2 × 0.2 × 40.80 = $16.32 | $56.32 |
 
-Claims $33.80 ≤ $139: paid in full, $105.20 recycled. If rented machines claimed $278/h, each claim would be paid half.
-At these prices the slice covers about 6.8 B300x8 machines or 23 H100x8 rented at their reference price before it is
-split pro rata.
+Claims $52.32 ≤ $139: paid in full, $86.68 recycled. If claims reached $278/h, each would be paid half (`f = 0.5`),
+and the first B300 would get $18 + $18 = $36, its price. At share 50% and `p = ref` a machine claims its whole `ref`:
+the slice covers about 3.4 B300x8 or 11.6 H100x8 in full.
 
-Separately: a B300x8 self-rented at $40.80/h pays $40.80 and gets back $20.40 of rent share and a $20.40 claim,
-$40.80 in all: no gain, and less if the pool is split pro rata.
+Separately: a B300x8 self-rented at $40.80/h with share 50% pays $40.80 and gets back $20.40 of rent share and
+$40.80 × f of emission: +$20.40 at `f = 1`, nothing at `f = 0.5`.
 
 ### Why each rule
 
@@ -238,7 +250,8 @@ $40.80 in all: no gain, and less if the pool is split pro rata.
 | GPU gets 80% | GPU machines are what self-improvement loops lack and what SN11 is built to supply. One 8×H100 is about $16/h, 9% of today's emission: GPU cannot be an afterthought in the CPU pool. |
 | Idle GPU earns nothing | Idle GPUs are expensive. Paying for them buys capacity nobody uses and rewards hardware users do not want. |
 | One pool, weighted by reference price | Rentals already say which models users need. Weighting by price keeps an H100 hour and a B300 hour comparable without per-model budgets to tune. |
-| `min(p, ref)` with the rent share inside it | A miner cannot multiply emission by its own price, and rent does not stack on emission, so self-rental cannot buy emission at a discount. |
+| Miner-chosen share, emission matching the platform's share twice | Miners decide between cash and emission; emission is tied to the platform's real revenue (at most twice it), and the platform's take adjusts to how crowded the slice is. |
+| The price counted up to `ref` (proposal) | A miner cannot multiply emission by its own price; drawing the slice takes verified machines, not only money. |
 | Unused GPU emission is recycled | Spreading emission over whatever exists pays more than the market value of the service. |
 | CPU stays an even split | Sandboxes must be ready before users arrive; ready, verified capacity is the service. |
 | Debts follow the coldkey | Reliability must be accountable; a new hotkey does not reset it. |
@@ -249,7 +262,7 @@ $40.80 in all: no gain, and less if the pool is split pro rata.
 | | Lium (SN51) | Targon (SN4) | **SN11** |
 |---|---|---|---|
 | Idle GPU | Paid ~65–80% of market rate, diluted by per-model caps | Paid in full, per-model USD budget | **Paid nothing** |
-| Rented GPU | Rent (90–95%) plus a small rented pool | Same as idle | Rent share plus emission top-up, together `min(p, ref)` |
+| Rented GPU | Rent (90–95%) plus a small rented pool | Same as idle | Rent share the miner picks (50–95%) plus emission up to twice the platform's share |
 | Who decides which models get paid | Operators tune per-model caps and rates by hand | Operators set target cards and prices per model | **Users, by prepaid requests** |
 | How a user gets a GPU | Picks a listed machine | Through Targon's own products | **Posts a request; verified miners bid; lowest bid wins** |
 | Isolation | Docker; TDX optional, GPU attestation logged only | TargonOS, TDX/SEV and GPU CC required | TDX required; GPU CC optional and disclosed |
@@ -281,7 +294,8 @@ check the rails.
 | Recycle | The recycle hotkey is the pinned owner hotkey. |
 | Continuity | Each coldkey's opening balance equals its previous closing balance; a carried balance cannot be dropped. |
 
-**Added by `pool-v2` (Decided):** the pinned rails gain `gpu_share_ppm` and (proposal) `rent_share_ppm`; a GPU line's
+**Added by `pool-v2` (Decided):** the pinned rails gain `gpu_share_ppm` and (proposal) `emission_match_ppm` (2×) and the rent share
+bounds (50–95%, 5% steps); each rental's share must be within them; a GPU line's
 rented time cannot exceed its verified time; validators accept both `pool-v1` and `pool-v2` until the switch tempo.
 
 If a statement fails any rail or is missing, the validator does not submit its weights: it resubmits the last vector
@@ -436,9 +450,9 @@ Limits that users and miners should know:
 |---|---|
 | Fake supply: a machine claims GPUs, a model or TDX it lacks | TDX attestation; the GPU probe runs inside the attested VM; NVIDIA attestation for CC cards; nothing earned without verification |
 | The same GPU or machine registered twice | GPU ids and host identity unique across live machines |
-| Self-dealing: a miner rents its own GPU machine | `min(p, ref)` total with the rent share inside it: never a gain |
+| Self-dealing: a miner rents its own GPU machine | Accepted: it pays while `f > 0.5` and draws the slice down to about that; it needs real verified machines (claim per machine-hour ≤ `ref`), and the platform keeps its share of the rent |
 | The operator steers emission to GPU time it uses itself | Same prices and bidding as any user; its requests and their share of the GPU slice are public (proposal) |
-| A miner sets a huge price to inflate emission | The claim peaks at `(1 − s) × ref` at `p = ref` and is 0 from `ref / s` |
+| A miner sets a huge price to inflate emission | The price counts only up to `ref` in the claim (proposal) |
 | Paying for idle or unwanted hardware | Idle GPU earns nothing; unused GPU slice recycled |
 | A wrong reference price | Signed and published each tempo; the pool's pro-rata split bounds overpayment; changes are reviewed |
 | A miner drops a user mid-rental | Penalty at the reference price with escalating multiplier; debt follows the coldkey |
@@ -487,6 +501,6 @@ and the reliability definition.
 - **2026-12-04 (decided, not deployed).** Providers set their own shapes and prices; users pick a machine
   (trajrl-api #343).
 - **2026-12-09, `pool-v2`.** GPU machines added, rented only through prepaid requests and bidding, as their
-  own 80% slice paid only for rented hours, with a 50% rent
-  share; GPU CC optional on a TDX host. Research behind it: Lium (SN51) and Targon (SN4) mechanisms, compared in
+  own 80% slice paid only for rented hours; the miner picks a 50–95% rent share and emission matches the platform's
+  share twice (2026-12-10); GPU CC optional on a TDX host. Research behind it: Lium (SN51) and Targon (SN4) mechanisms, compared in
   section 4.

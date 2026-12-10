@@ -169,7 +169,9 @@ the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply
 ### GPU slice: rented hours only, one pool weighted by price
 
 Each GPU specification has a **reference price** `ref`: the market price of the whole machine per hour, set by the
-operator and signed. For each verified hour a machine is rented at price `p` (its winning bid), with rent share `s` (50%):
+operator and signed. At launch it is the number of GPUs × Lium's (SN51) listing price per GPU-hour, from the table its
+validator pins (lium-core 0.1.8; for example B300 $5.10, B200 $4.25, H200 $2.85, H100 SXM $1.494, RTX 4090 $0.30),
+refreshed when Lium publishes a new one; the full table is in the catalog. For each verified hour a machine is rented at price `p` (its winning bid), with rent share `s` (50%):
 
 ```text
 rent share     s × p                            (from the user's rent)
@@ -207,18 +209,20 @@ Tempo 26813 (2026-12-09): 148.01 α at $1.41, about $174 an hour of miner emissi
 | CPU slice | $174/h | $35/h |
 | CPU price per unit-hour | $0.072 | $0.0145 |
 
-Reference prices `h100x8` $16/h, `b300x8` $48/h; rent share 50%:
+Reference prices `h100x8` $11.952/h, `b300x8` $40.80/h; rent share 50%:
 
 | Machine this hour | Rent share | Emission claim | Miner total |
 |---|---:|---:|---:|
 | H100x8, idle | — | $0 | $0 |
-| B300x8, rented at $40/h | $20 | min(40, 48) − 20 = $20 | $40 |
-| B300x8, rented at $60/h | $30 | min(60, 48) − 30 = $18 | $48 |
+| B300x8, rented at $36/h | $18 | min(36, 40.80) − 18 = $18 | $36 |
+| B300x8, rented at $50/h | $25 | min(50, 40.80) − 25 = $15.80 | $40.80 |
 
-Claims $38 ≤ $139: paid in full, $101 recycled. If rented machines claimed $278/h, each claim would be paid half.
+Claims $33.80 ≤ $139: paid in full, $105.20 recycled. If rented machines claimed $278/h, each claim would be paid half.
+At these prices the slice covers about 6.8 B300x8 machines or 23 H100x8 rented at their reference price before it is
+split pro rata.
 
-Separately: a B300x8 self-rented at $48/h pays $48 and gets back $24 of rent share and a $24 claim, $48 in all: no
-gain, and less if the pool is split pro rata.
+Separately: a B300x8 self-rented at $40.80/h pays $40.80 and gets back $20.40 of rent share and a $20.40 claim,
+$40.80 in all: no gain, and less if the pool is split pro rata.
 
 ### Why each rule
 
@@ -456,7 +460,7 @@ Before `pool-v2` goes live:
 6. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent
    share as part of the miner's total.
 
-Open: reference prices, the switch tempo, the rent share for CPU slots, GPU collateral amounts, the bidding window
+Open: the switch tempo, the rent share for CPU slots, GPU collateral amounts, the bidding window
 and the reliability definition.
 
 ## 12. History

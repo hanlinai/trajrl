@@ -79,7 +79,7 @@ confidentiality depends on the card:
 
 - **CC mode** (Hopper, Blackwell with CC enabled): GPU memory and host–GPU traffic are protected too. Shown to users as
   *fully confidential*.
-- **No CC** (for example 4090, 5090, A100, RTX PRO 6000 without CC): the host can observe GPU memory and PCIe traffic.
+- **No CC** (A100, RTX PRO 6000, or H100–B300 with CC off): the host can observe GPU memory and PCIe traffic.
   Shown to users as *CPU confidential, GPU not*.
 
 Both are admitted (Decided), as one specification and one price per model and GPU count. Machines without TDX (a
@@ -177,9 +177,12 @@ the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply
 ### GPU slice: rented hours only, one pool weighted by price
 
 Each GPU specification has a **reference price** `ref`: the market price of the whole machine per hour, set by the
-operator and signed. At launch it is the number of GPUs × Lium's (SN51) listing price per GPU-hour, from the table its
-validator pins (lium-core 0.1.8; for example B300 $5.10, B200 $4.25, H200 $2.85, H100 SXM $1.494, RTX 4090 $0.30),
-refreshed when Lium publishes a new one; the full table is in the catalog.
+operator and signed. It is the number of GPUs × **Ornn's daily price + 20%**: Ornn's Compute Price Index (OCPI) is the
+volume-weighted mean of realized on-demand rental prices per GPU-hour (data.ornn.com; Source: Ornn Data LLC). **Only
+the GPU models Ornn prices are supported**: B300, B200, H200, H100 SXM, RTX PRO 6000 and A100 SXM4. On 2026-12-08 that
+gave, per 8-GPU machine: B300 $102.43/h, B200 $83.42, H200 $58.94, H100 $28.61, RTX PRO 6000 $14.69, A100 $8.93.
+Ornn states in its methodology that its affiliates sell GPU compute. Validators do not fetch Ornn: each statement
+names the OCPI date its reference prices come from, so anyone can compare.
 
 With each bid the miner chooses its **rent share** `s`: 50%, 55%, …, 95%. For each verified hour a machine is rented
 at price `p` (its winning bid):
@@ -228,20 +231,20 @@ Tempo 26813 (2026-12-09): 148.01 α at $1.41, about $174 an hour of miner emissi
 | CPU slice | $174/h | $35/h |
 | CPU price per unit-hour | $0.072 | $0.0145 |
 
-Reference prices `h100x8` $11.952/h, `b300x8` $40.80/h:
+Reference prices `h100x8` $28.608/h, `b300x8` $102.432/h (Ornn 2026-12-08 + 20%):
 
 | Machine this hour | Share | Rent share | Emission claim | Miner total |
 |---|---:|---:|---:|---:|
 | H100x8, idle | — | — | $0 | $0 |
 | B300x8, rented at $36/h | 50% | $18 | 2 × 0.5 × 36 = $36 | $54 |
-| B300x8, rented at $50/h | 80% | $40 | 2 × 0.2 × 40.80 = $16.32 | $56.32 |
+| B300x8, rented at $50/h | 80% | $40 | 2 × 0.2 × 50 = $20 | $60 |
 
-Claims $52.32 ≤ $139: paid in full, $86.68 recycled. If claims reached $278/h, each would be paid half (`f = 0.5`),
+Claims $56 ≤ $139: paid in full, $83 recycled. If claims reached $278/h, each would be paid half (`f = 0.5`),
 and the first B300 would get $18 + $18 = $36, its price. At share 50% and `p = ref` a machine claims its whole `ref`:
-the slice covers about 3.4 B300x8 or 11.6 H100x8 in full.
+the slice covers about 1.4 B300x8 or 4.9 H100x8 in full.
 
-Separately: a B300x8 self-rented at $40.80/h with share 50% pays $40.80 and gets back $20.40 of rent share and
-$40.80 × f of emission: +$20.40 at `f = 1`, nothing at `f = 0.5`.
+Separately: a B300x8 self-rented at $90/h with share 50% pays $90 and gets back $45 of rent share and $90 × f of
+emission: +$45 at `f = 1`, nothing at `f = 0.5`.
 
 ### Why each rule
 

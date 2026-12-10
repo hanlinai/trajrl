@@ -457,10 +457,12 @@ Before `pool-v2` goes live:
 3. **Requests and bidding** built across the platform and the provider site (its own design document).
 4. **Validator release** implementing `pool-v2`, with vectors; deployed by the validators that follow SN11.
 5. **Published:** reference prices per GPU specification, the switch tempo, and the CPU income change it brings.
+   The switch takes effect at a chain tempo boundary, so no statement mixes the two rules; it is announced at least
+   7 days ahead (proposal).
 6. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent
    share as part of the miner's total.
 
-Open: the switch tempo, the rent share for CPU slots, GPU collateral amounts, the bidding window
+Open: the rent share for CPU slots, GPU collateral amounts, the bidding window
 and the reliability definition.
 
 ## 12. History

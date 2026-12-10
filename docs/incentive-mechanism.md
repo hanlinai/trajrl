@@ -177,12 +177,12 @@ the tempo gets half a share. The whole CPU slice is paid whenever any CPU supply
 ### GPU slice: rented hours only, one pool weighted by price
 
 Each GPU specification has a **reference price** `ref`: the market price of the whole machine per hour, set by the
-operator and signed. It is the number of GPUs × **Ornn's daily price + 20%**: Ornn's Compute Price Index (OCPI) is the
+operator and signed. It is the number of GPUs × **Ornn's price + 20%**, updated by hand once a month: Ornn's Compute Price Index (OCPI) is the
 volume-weighted mean of realized on-demand rental prices per GPU-hour (data.ornn.com; Source: Ornn Data LLC). **Only
 the GPU models Ornn prices are supported**: B300, B200, H200, H100 SXM, RTX PRO 6000 and A100 SXM4. On 2026-12-08 that
 gave, per 8-GPU machine: B300 $102.43/h, B200 $83.42, H200 $58.94, H100 $28.61, RTX PRO 6000 $14.69, A100 $8.93.
-Ornn states in its methodology that its affiliates sell GPU compute. Validators do not fetch Ornn: each statement
-names the OCPI date its reference prices come from, so anyone can compare.
+Ornn states in its methodology that its affiliates sell GPU compute. Validators do not fetch Ornn: the monthly
+catalog change and each statement name the OCPI date the reference prices come from, so anyone can compare.
 
 With each bid the miner chooses its **rent share** `s`: 50%, 55%, …, 95%. For each verified hour a machine is rented
 at price `p` (its winning bid):
@@ -481,7 +481,7 @@ Before `pool-v2` goes live:
 2. **Contract changes:** records carry rented time per rental price; the takeover fact carries `cc` and GPU UUIDs.
 3. **Requests and bidding** built across the platform and the provider site (its own design document).
 4. **Validator release** implementing `pool-v2`, with vectors; deployed by the validators that follow SN11.
-5. **Published:** reference prices per GPU specification, the switch tempo, and the CPU income change it brings.
+5. **Published:** reference prices per GPU specification (monthly from Ornn), the switch tempo, and the CPU income change it brings.
    The switch takes effect at a chain tempo boundary, so no statement mixes the two rules; it is announced at least
    7 days ahead (proposal).
 6. (Proposal) **Rent share payout** designed and live (trajrl-provider #50), since the GPU formula counts the rent

@@ -364,7 +364,9 @@ weights are submitted after finalization and take effect with the chain's activa
 ### Weights
 
 A coldkey's net contribution is allocated to its hotkeys in proportion to their gross, including unregistered hotkeys
-in the denominator; their share stays unallocated and is recycled. Weights are the exact shares floored to integers
+in the denominator; their share stays unallocated and is recycled. Under `pool-v2` a deregistered hotkey keeps its machines: they stay
+onboarded, finish their rentals and may keep bidding, but earn no emission until the same hotkey registers again.
+Machines are tied to hotkeys, never to UIDs. Weights are the exact shares floored to integers
 summing to 65535, the remainder distributed by largest fractional part, ties by UID. Zero emission sends every weight
 to the recycle hotkey.
 

@@ -131,6 +131,13 @@ design (trajrl-provider #50); whether CPU slots get a rent share is open there.
 **Self-dealing.** A miner may post a request and win it with its own machine. It is not detected and not forbidden;
 the GPU formula makes it at best break-even (section 3).
 
+**The operator's own demand (Decided, 2026-12-10).** The GPU market is demand-driven from launch, and its first
+demand is the operator's own: SN11's team needs GPU machines and rents them like any user, through prepaid requests
+at the same rules. The operator is a user here, not a miner: it pays the full winning price, the miner gets the rent
+share and the emission top-up, and the platform's half of the rent stays with the operator. (Proposal) Requests from
+operator accounts are marked as such in the public record, with their totals per tempo, so anyone can see how much
+of the GPU slice the operator's own rentals drew.
+
 **Why bidding.** Idle GPUs earn nothing, so a miner keeps a machine onboarded only to win requests: supply is pulled by
 prepaid demand, and the price is set by competition among verified machines. The user learns the start time when the
 window closes and can plan around it; acceptance is objective because the requirements are published before anyone
@@ -430,6 +437,7 @@ Limits that users and miners should know:
 | Fake supply: a machine claims GPUs, a model or TDX it lacks | TDX attestation; the GPU probe runs inside the attested VM; NVIDIA attestation for CC cards; nothing earned without verification |
 | The same GPU or machine registered twice | GPU ids and host identity unique across live machines |
 | Self-dealing: a miner rents its own GPU machine | `min(p, ref)` total with the rent share inside it: never a gain |
+| The operator steers emission to GPU time it uses itself | Same prices and bidding as any user; its requests and their share of the GPU slice are public (proposal) |
 | A miner sets a huge price to inflate emission | The claim peaks at `(1 − s) × ref` at `p = ref` and is 0 from `ref / s` |
 | Paying for idle or unwanted hardware | Idle GPU earns nothing; unused GPU slice recycled |
 | A wrong reference price | Signed and published each tempo; the pool's pro-rata split bounds overpayment; changes are reviewed |

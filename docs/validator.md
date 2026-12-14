@@ -78,6 +78,7 @@ validator pins the new value, its statements fail the signature check and the va
 | `TRAJRL_TEAM_KEYS` | empty | comma-separated hotkeys/coldkeys that must never be paid |
 | `TRAJRL_PINNED_RAILS` | rails v2: `{"version": 2, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}` | JSON to override, `off` to disable the constitution check |
 | `TRAJRL_POLL_S` | 60 | |
+| `TRAJRL_TICK_TIMEOUT_S` | 600 | One loop iteration longer than this exits the process (code 70) so the container restarts it; a chain call can hang with no timeout. `0` turns it off |
 | `TRAJRL_RESUBMIT_BLOCKS` | 150 | must stay above `weights_rate_limit` |
 | `TRAJRL_STATE_FILE`, `TRAJRL_HEARTBEAT_FILE` | `/var/lib/trajrl/…` | |
 | `TRAJRL_DRY_RUN` | off | verify and log only |

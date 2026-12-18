@@ -319,7 +319,7 @@ served today. Validators recompute everything derivable from the statement, not 
 - **GPU.** A GPU machine is one unit of `tdx.gpu.<model>x<gpus>`, rented whole (Live for CC GPUs). Its GPU ids must be
   unique across live machines (Live). Non-CC GPUs and the priced-model gate are Decided / proposal (section 2).
 - Units start on probation, which ends 7 days after admission if the unit had no attributable incident.
-- **Agent updates (Decided; from a tempo boundary after a grace period).** A machine's time counts as verified only
+- **Agent updates (Live since 2026-12-17 16:48 UTC, no grace period).** A machine's time counts as verified only
   while both hold:
   1. its host agent updater asked the provider site for updates within the last 3 hours;
   2. the host agent version the platform reads from the machine is not below the provider site's published

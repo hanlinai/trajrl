@@ -319,6 +319,16 @@ served today. Validators recompute everything derivable from the statement, not 
 - **GPU.** A GPU machine is one unit of `tdx.gpu.<model>x<gpus>`, rented whole (Live for CC GPUs). Its GPU ids must be
   unique across live machines (Live). Non-CC GPUs and the priced-model gate are Decided / proposal (section 2).
 - Units start on probation, which ends 7 days after admission if the unit had no attributable incident.
+- **Agent updates (Live since 2026-12-17 16:48 UTC, no grace period).** A machine's time counts as verified only
+  while both hold:
+  1. its host agent updater asked the provider site for updates within the last 3 hours;
+  2. the host agent version the platform reads from the machine is not below the provider site's published
+     `min_agent_release`, in release order.
+
+  Otherwise its intervals are `verified=false` (no emission) and the platform places no new sandbox on it; running
+  sandboxes are not touched. The provider dashboard and the provider's public page give the reason and the command
+  to run. `min_agent_release` is raised only to a release whose rollout has reached every machine, followed by at
+  least 72 hours of grace.
 - Each resource has a persistent id and binding. Splitting a host must not increase contribution or create overlapping
   resources.
 

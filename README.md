@@ -1,7 +1,7 @@
 # TrajRL · SN11
 
 SN11 is confidential infrastructure for recursive self-improvement on Bittensor (see `docs/about.md`).
-This repository holds the subnet's design, the allocation statement spec, and the **validator**.
+This repository holds the subnet's design, the allocation statement spec, the **validator**, and the **miner** guide.
 
 | Path | What |
 |---|---|
@@ -11,6 +11,7 @@ This repository holds the subnet's design, the allocation statement spec, and th
 | `spec/statement-v1.md` | The signed allocation statement: format, normative derivation, rails |
 | `spec/vectors/` | Golden vectors shared with the TypeScript settlement (`trajrl-provider`) |
 | `trajrl_validator/` | The validator |
+| `miner/` | Mining on SN11: requirements, joining, and what runs on your machine |
 | `scripts/gen_vectors.py` | Regenerates the vectors from the reference derivation |
 
 ## v1 in one paragraph

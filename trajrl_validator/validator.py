@@ -145,11 +145,20 @@ def main(argv: list[str] | None = None) -> None:
             kp_cache.append(bt.Wallet(name=cfg.wallet, hotkey=cfg.hotkey).hotkey)
         return kp_cache[0]
 
+    from .watchdog import Watchdog
+    # A chain call can hang with no timeout (2026-12-11: 62 hours). Past tick_timeout_s the process exits and the
+    # container's restart policy starts a fresh one; 0 turns the watchdog off.
+    dog = Watchdog(cfg.tick_timeout_s)
+    dog.start()
     with httpx.Client(timeout=30.0) as client:
         def post(*, keypair, **hb):
             post_heartbeat(cfg.api, keypair, cfg.netuid, client=client, **hb)
         while True:
-            loop_once(cfg, client, chain, keypair=keypair, post=post)
+            dog.arm()
+            try:
+                loop_once(cfg, client, chain, keypair=keypair, post=post)
+            finally:
+                dog.disarm()
             if args.once:
                 return
             time.sleep(cfg.poll_s)

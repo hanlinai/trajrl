@@ -20,6 +20,7 @@ class Config:
     netuid: int = 11
     network: str = "finney"
     poll_s: int = 60
+    tick_timeout_s: int = 600
     resubmit_blocks: int = 150
     state_file: str = "/var/lib/trajrl/validator-state.json"
     heartbeat_file: str = "/var/lib/trajrl/heartbeat"
@@ -53,6 +54,7 @@ def from_env(env: dict[str, str] | None = None) -> Config:
         netuid=int(e.get("TRAJRL_NETUID", "11")),
         network=e.get("TRAJRL_NETWORK", "finney"),
         poll_s=int(e.get("TRAJRL_POLL_S", "60")),
+        tick_timeout_s=int(e.get("TRAJRL_TICK_TIMEOUT_S", "600")),
         resubmit_blocks=int(e.get("TRAJRL_RESUBMIT_BLOCKS", "150")),
         state_file=e.get("TRAJRL_STATE_FILE", "/var/lib/trajrl/validator-state.json"),
         heartbeat_file=e.get("TRAJRL_HEARTBEAT_FILE", "/var/lib/trajrl/heartbeat"),

@@ -11,7 +11,7 @@ Normative sources: the allocation statement is `spec/statement-v1.md`. The Live 
 Self-improving AI is limited less by models than by the loop around them: a place to run untrusted agents, compute to
 train and evaluate on, a judge the optimizer cannot reach, and a record anyone can check. SN11 is a Bittensor subnet
 that supplies the compute for that loop: confidential CPU sandboxes today, whole GPU machines next. Miners list
-machines at their own price; users rent them from the list. Under the decided rule `pool-v3`, **a rented machine
+machines for rent. The platform sets CPU prices and miners set GPU prices. Under the decided rule `pool-v3`, **a rented machine
 earns 95% of its rent plus a share of a rented pool; an idle machine earns a small idle pay; the rest is
 recycled.** Every tempo the provider site computes one allocation statement from verified records and signs it;
 validators verify its signature and set its weights.
@@ -77,7 +77,7 @@ SN11 pays only for catalog classes and specifications, each with a written verif
 |---|---|---|---|
 | **Confidential sandbox** (`tdx.sbx-1`, `-2`, `-4`) | An isolated workspace in an Intel TDX VM: 1, 2 or 4 vCPU at 2 GB a vCPU, runtime image, filesystem, shell, optional agent | Fresh nonce-bound TDX quote, accepted firmware, pinned guest image, sandbox roster, liveness and isolation probes | **Live** |
 | **Confidential GPU machine** (`tdx.gpu.<model>x<gpus>`) | A whole machine: all its GPUs passed through into one TDX VM, rented by one user | As the sandbox, plus NVIDIA attestation of each GPU in confidential-computing (CC) mode, or a GPU probe inside the attested VM for cards without CC | Takeover **Live** for CC GPUs, earning 0; earning **Decided** |
-| **GPU machine** (`gpu.<model>x<gpus>`) | A whole machine without TDX, rented by one user in an isolated container | Repeated hardware checks run by the platform (below) | **Decided**; checks **Planned** |
+| **GPU machine** (`gpu.<model>x<gpus>`) | One tenant rents the whole machine in a Cloud Hypervisor VM without TDX, with every GPU passed through via VFIO | Repeated hardware checks run by the platform (below) | **Decided**; checks **Planned** |
 | **Sealed judge** | A TDX machine that runs hidden tests and returns a signed score | TDX attestation; seed committed before the run and revealed after | Prototype |
 
 **Confidentiality depends on the machine, and users see which kind they rent:**
@@ -99,9 +99,8 @@ A100 SXM4. A machine may have any GPU count; only 8-GPU machines of three models
 ### The market
 
 **Users rent from a list (Decided).** Each listed machine shows its class, model, GPU count, confidentiality, region
-and the miner's price per hour; a user picks one and the rental starts after a fresh verification. CPU sandboxes come
-in the platform's sizes (`tdx.sbx-1`, `-2`, `-4`; Live), priced per unit-hour by the miner, at least **$0.01** per
-unit-hour (Live since 2026-12-16). GPU machines are rented whole at the miner's price per machine-hour.
+and the hourly price. A user picks one and the rental starts after a fresh verification. The platform offers CPU
+sandboxes in fixed sizes (`tdx.sbx-1`, `-2`, `-4`) and charges **$0.01 per unit-hour** for all three (Live since 2026-12-16). GPU machines are rented whole at the miner's price per machine-hour.
 
 **Price guards (Decided).** Prices are free, with two limits that keep listings honest:
 
@@ -136,7 +135,7 @@ Rule `pool-v1` (Live since 2026-11-30) splits all miner emission evenly per veri
 
 Each specification has a **reference price** `ref` per hour, set by the operator and signed:
 
-- **CPU:** $0.01 per unit-hour, the platform's floor price. A unit is the reference sandbox (1 vCPU, 2 GB);
+- **CPU:** $0.01 per unit-hour, the fixed platform price. A unit is the reference sandbox (1 vCPU, 2 GB);
   `tdx.sbx-2` counts 2, `tdx.sbx-4` counts 4.
 - **GPU:** the number of GPUs × **Ornn's price** per GPU-hour, updated by hand once a month. Ornn's Compute Price
   Index (OCPI) is the volume-weighted mean of realized on-demand rental prices per GPU-hour (data.ornn.com; Source:
@@ -192,7 +191,7 @@ The two idle budgets cover each other before anything is recycled:
 
 Rent is paid from users' money, never from emission. A rented hour earns `0.95 × price + rented share` against an
 idle hour's idle rate. The idle rates sit well below what the models rent for (B300: $6.40 against a reference
-price of $10.67 per GPU-hour), so renting at a market price pays more; a CPU unit rented at the $0.01 floor earns
+price of $10.67 per GPU-hour), so renting at a market price pays more; a CPU unit rented at the $0.01 platform price earns
 $0.0095 against $0.005 idle.
 
 ### Worked example

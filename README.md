@@ -5,7 +5,7 @@ This repository holds the subnet's design, the allocation statement spec, and th
 
 | Path | What |
 |---|---|
-| `docs/about.md`, `docs/incentive-mechanism.md` | Strategy and target mechanism (2026-11-09) |
+| `docs/about.md`, `docs/incentive-mechanism.md` | Strategy and incentive mechanism (`pool-v3`, 2026-12-17) |
 | `docs/v1-implementation.md` | What v1 actually implements, and how it maps to the mechanism |
 | `docs/validator.md` | Running a validator |
 | `spec/statement-v1.md` | The signed allocation statement: format, normative derivation, rails |
